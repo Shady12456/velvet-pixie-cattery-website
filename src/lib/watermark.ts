@@ -63,7 +63,7 @@ export function computeWatermarkLayout(
   const width = Math.max(1, Math.round(naturalWidth * scale));
   const height = Math.max(1, Math.round(naturalHeight * scale));
 
-  const tileFontSize = clamp(Math.round(width * 0.018), 11, 28);
+  const tileFontSize = clamp(Math.round(width * 0.026), 12, 32);
 
   return {
     width,
@@ -72,14 +72,14 @@ export function computeWatermarkLayout(
     angle: -Math.PI / 6,
     tile: {
       fontSize: tileFontSize,
-      step: Math.round(tileFontSize * 7),
-      alpha: 0.1,
+      step: Math.round(tileFontSize * 8),
+      alpha: 0.34,
     },
     corner: {
-      fontSize: clamp(Math.round(width * 0.021), 13, 34),
-      domainFontSize: clamp(Math.round(width * 0.0135), 10, 21),
-      padding: Math.round(width * 0.026),
-      alpha: 0.82,
+      fontSize: clamp(Math.round(width * 0.034), 14, 40),
+      domainFontSize: clamp(Math.round(width * 0.022), 11, 26),
+      padding: Math.round(width * 0.03),
+      alpha: 0.95,
     },
   };
 }
@@ -133,41 +133,74 @@ function drawDiagonalTiles(context: CanvasRenderingContext2D, layout: WatermarkL
   context.textBaseline = "middle";
 
   // Horizontal spacing follows the measured text so the lattice stays even.
-  const xStep = Math.max(120, context.measureText(WATERMARK_LINE).width + tile.fontSize * 3);
+  const xStep = Math.max(140, context.measureText(WATERMARK_LINE).width + tile.fontSize * 3);
   const yStep = Math.max(48, tile.step);
+
+  // A dark outline keeps the white text readable on pale coats as well as black ones.
+  context.lineWidth = Math.max(1, Math.round(tile.fontSize * 0.09));
+  context.lineJoin = "round";
+  context.strokeStyle = "rgba(20, 18, 16, 0.42)";
 
   for (let row = 0, y = -radius; y <= radius; row += 1, y += yStep) {
     const offset = row % 2 === 0 ? 0 : xStep / 2;
     for (let x = -radius - xStep; x <= radius + xStep; x += xStep) {
+      context.strokeText(WATERMARK_LINE, x + offset, y);
       context.fillStyle = `rgba(255, 255, 255, ${tile.alpha})`;
       context.fillText(WATERMARK_LINE, x + offset, y);
-      context.fillStyle = `rgba(30, 27, 24, ${tile.alpha * 0.5})`;
-      context.fillText(WATERMARK_LINE, x + offset + 1, y + 1);
     }
   }
 
   context.restore();
 }
 
+/**
+ * A solid plate in the bottom-right corner: the mark people actually read, and
+ * the one that survives a screenshot being cropped and re-shared.
+ */
 function drawCornerMark(context: CanvasRenderingContext2D, layout: WatermarkLayout) {
   const { width, height, corner } = layout;
-  const x = width - corner.padding;
-  const y = height - corner.padding;
+  const brandFont = `600 ${corner.fontSize}px Georgia, "Times New Roman", serif`;
+  const domainFont = `500 ${corner.domainFontSize}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const gap = Math.round(corner.domainFontSize * 0.55);
+  const radius = Math.min(18, Math.max(4, Math.round(width * 0.012)));
 
   context.save();
-  context.textAlign = "right";
-  context.textBaseline = "alphabetic";
-  context.shadowColor = "rgba(20, 18, 16, 0.55)";
-  context.shadowBlur = Math.max(4, corner.fontSize * 0.4);
-  context.shadowOffsetY = 1;
+  context.textAlign = "left";
+  context.textBaseline = "top";
+
+  context.font = brandFont;
+  const brandWidth = context.measureText(WATERMARK_BRAND).width;
+  context.font = domainFont;
+  const domainWidth = context.measureText(WATERMARK_DOMAIN).width;
+
+  const plateWidth = Math.ceil(Math.max(brandWidth, domainWidth) + corner.padding * 2);
+  const plateHeight = Math.ceil(corner.fontSize + corner.domainFontSize + gap + corner.padding * 2);
+  const x = width - plateWidth - corner.padding;
+  const y = height - plateHeight - corner.padding;
+
+  context.beginPath();
+  if (typeof context.roundRect === "function") {
+    context.roundRect(x, y, plateWidth, plateHeight, radius);
+  } else {
+    context.rect(x, y, plateWidth, plateHeight);
+  }
+  context.fillStyle = "rgba(18, 16, 14, 0.46)";
+  context.fill();
+  context.strokeStyle = "rgba(198, 167, 122, 0.67)";
+  context.lineWidth = Math.max(1, Math.round(width * 0.0025));
+  context.stroke();
 
   context.fillStyle = `rgba(250, 248, 245, ${corner.alpha})`;
-  context.font = `600 ${corner.fontSize}px Georgia, "Times New Roman", serif`;
-  context.fillText(WATERMARK_BRAND, x, y - Math.round(corner.domainFontSize * 1.35));
+  context.font = brandFont;
+  context.fillText(WATERMARK_BRAND, x + corner.padding, y + corner.padding);
 
   context.fillStyle = `rgba(198, 167, 122, ${corner.alpha})`;
-  context.font = `500 ${corner.domainFontSize}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
-  context.fillText(WATERMARK_DOMAIN, x, y);
+  context.font = domainFont;
+  context.fillText(
+    WATERMARK_DOMAIN,
+    x + corner.padding,
+    y + corner.padding + corner.fontSize + gap,
+  );
 
   context.restore();
 }

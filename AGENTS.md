@@ -127,9 +127,16 @@ phase.
 - Admin writes are zod-validated server actions returning `{ ok, message, errors }`, with
   `revalidatePath` for the admin page *and* every public page the record feeds. Slugs go through
   `uniqueSlug` against the table, never trusted from the form.
-- Photos are watermarked in the browser (`src/lib/watermark.ts`) before upload: diagonal tile, alpha
-  0.1, long edge capped at 1600 px, WebP. Videos upload untouched. Buckets are public-read /
-  staff-write; forms reject stored URLs outside our own buckets (`isOwnStorageUrl`).
+- Photos are watermarked in the browser (`src/lib/watermark.ts`) before upload: a diagonal
+  `Velvet Pixie Cattery • velvetpixiecattery.com` tile (alpha 0.34, dark outline so it reads on pale
+  coats), a solid corner plate, long edge capped at 1600 px, WebP. The mark is meant to be obvious —
+  it was raised from an almost invisible alpha 0.1 at the breeder's request. Videos upload untouched.
+  Buckets are public-read / staff-write; forms reject stored URLs outside our own buckets
+  (`isOwnStorageUrl`).
+- The static parent photos in `public/images/cats/` are stamped from the owner's originals by
+  `python3 scripts/watermark-photos.py --source <dir>` (Pillow, same layout as the browser mark). It
+  overwrites in place, keeps the pixel dimensions, and is the only place the two implementations must
+  be kept in step.
 - Files travel through `POST /api/admin/media` (multipart: `file`, `bucket`, `path`), never straight
   from the browser to Supabase. The route re-checks `getViewer().isStaff`, allowlists the bucket and
   the path shape, caps images at 12 MB and PDFs/video at 60 MB, and only then writes to storage. This

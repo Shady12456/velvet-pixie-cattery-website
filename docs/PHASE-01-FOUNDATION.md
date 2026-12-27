@@ -844,7 +844,8 @@ shut.
 ## 3. Media
 
 - **Every uploaded photo is watermarked in the browser before it leaves it.** `src/lib/watermark.ts`
-  draws the diagonal `VELVET PIXIE CATTERY` tile (alpha 0.1, step = `fontSize * 7`) onto a canvas,
+  draws the diagonal `Velvet Pixie Cattery • velvetpixiecattery.com` tile (alpha 0.34, step =
+  `fontSize * 8`) onto a canvas,
   caps the long edge at 1600 px, and exports WebP. The bytes that reach Storage are already marked, so
   a screenshot of the admin page or an intercepted request cannot yield a clean original.
 - Videos are uploaded untouched (60 MB cap, `video/*` only) — they are the adopter's own recording.
@@ -1127,7 +1128,7 @@ directory and in the FAQ's "where to read next" block.
 
 - `public/images/cats/` holds eleven WebP files (long edge ≤ 1600 px, quality 82) made from the
   supplied originals. Each carries the same diagonal tile + corner wordmark used by
-  `src/lib/watermark.ts` (alpha 0.1) so the photos are usable on the site without being free stock.
+  `src/lib/watermark.ts` so the photos are usable on the site without being free stock.
 - The originals are not committed.
 
 ## 4. Decisions worth knowing
@@ -1287,7 +1288,23 @@ been uploaded.
   "Delete application" removed a row from the stub.
 - `npm run audit:site` and `npm run audit:lighthouse` re-run after the changes.
 
-## 7. Still needed from the breeder
+## 7. The watermark, made visible
+
+The first pass stamped the photos at alpha 0.1. On the breeder's screen it read as no watermark at
+all, so the mark was rebuilt rather than nudged:
+
+- Diagonal tile at **alpha 0.34**, font at 2.6% of the image width, a step of eight times the font,
+  and a dark outline behind the white text — white-on-pale-coat was the reason it vanished on the
+  Sphynx photos.
+- A solid corner plate (dark, gold hairline, brand over the domain) in the bottom-right, so a cropped
+  screenshot still carries the name.
+- `src/lib/watermark.ts` does this in the browser for new uploads; `scripts/watermark-photos.py` does
+  the same with Pillow for the eleven static parent photos, from the owner's originals in `/tmp/imgur`
+  at the time. Re-run it if the owner supplies new photos, and keep the two in step.
+- Verified by opening the re-stamped files at 100% (black Devon and pale Sphynx, the two extremes),
+  by the parent cards at page size, and by a full Lighthouse pass afterwards.
+
+## 8. Still needed from the breeder
 
 1. **An attorney's read of the contract**, then the bracketed fields replaced with real terms.
 2. The TICA/CFA registration numbers (`siteConfig.registrations`), still `[PLACEHOLDER]`.
