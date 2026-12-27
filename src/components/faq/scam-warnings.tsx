@@ -2,9 +2,9 @@ import { siteConfig } from "@/lib/site";
 
 const redFlags = [
   {
-    title: "Fake Facebook and Instagram ads",
+    title: "Fake Facebook and Instagram pages",
     detail:
-      "A real cattery's photos, a brand-new page, and a price too low to be true. Scam pages copy our images and rename themselves every few weeks.",
+      "We do not run a Facebook or Instagram account at all. Any page there using our name and photos is an impostor — our only social account is on TikTok.",
   },
   {
     title: "Stolen kitten photos",
@@ -14,7 +14,7 @@ const redFlags = [
   {
     title: "WhatsApp-only sellers",
     detail:
-      "We never take an adoption from a WhatsApp number alone. Every genuine arrangement runs through an email on our domain and a signed contract.",
+      "We sometimes reply on WhatsApp to adopters we already know, but no adoption starts there. Every genuine arrangement runs through an email on our domain and a signed contract.",
   },
   {
     title: "Wire transfers and gift cards",
@@ -36,6 +36,7 @@ const redFlags = [
 const verifySteps = [
   `Email us at ${siteConfig.emails.hello} and ask for the cat's registered name. We will confirm it in writing.`,
   "Check the sender: every message from us comes from an @velvetpixiecattery.com address, never a free mailbox.",
+  `Check the social account: our only profile is ${siteConfig.socials[0].handle} on ${siteConfig.socials[0].label}. Anyone on Facebook, Instagram or another platform is not us.`,
   "Ask for the health record and the contract before any payment. We send both as PDFs, no application required.",
   "Pay only through the route named in the contract, and only after you have seen the parents and the kitten on a live call.",
 ];

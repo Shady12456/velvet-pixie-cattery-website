@@ -2,7 +2,7 @@ export type BreedSlug = "devon-rex" | "sphynx";
 
 export type CatRole = "stud" | "dam";
 
-export type Photo = { url: string; alt?: string };
+export type Photo = { url: string; alt?: string; width?: number; height?: number };
 
 export type Cat = {
   slug: string;

@@ -1,6 +1,6 @@
 # Phase 1 — Project Foundation, Design System & Layout Shell
 
-Status: **complete** · Last updated: Phase 1 handoff
+Status: **complete through Phase 7** · Last updated: Phase 7 — real parent cats, location and channels
 Repo: `Shady20-tech/velvet-pixie-cattery-website` · Branch: `main`
 Site: **Velvet Pixie Cattery** — TICA/CFA-registered Devon Rex & Sphynx, United States
 
@@ -978,7 +978,7 @@ unresolved registration numbers, so nothing pretends to be registered until it i
 | Available Kittens | 94 | 100 | 100 | 100 | 3.0 s | 0 | 50 ms |
 | Apply | 95 | 100 | 100 | 100 | 2.8 s | 0 | 40 ms |
 | Care guide | 97 | 100 | 100 | 100 | 2.6 s | 0.026 | 50 ms |
-| FAQ | 96 | 100 | 100 | 100 | 2.7 s | 0 | 40 ms |
+| FAQ | 99 | 100 | 100 | 100 | 2.2 s | 0 | 40 ms |
 | Privacy | 98 | 100 | 100 | 100 | 2.3 s | 0.023 | 40 ms |
 
 Unthrottled (`--throttling-method=provided`) the home page scores 100 with LCP 0.2 s and CLS 0. The
@@ -1039,10 +1039,10 @@ directory and in the FAQ's "where to read next" block.
 
 ## 7. Phase 7 hand-off
 
-1. **Confirm the social URLs.** `siteConfig.socials` holds guessed handles
-   (`@velvetpixiecattery` on TikTok and Instagram, `facebook.com/velvetpixiecattery`). Replace them
-   with the breeder's real profiles or remove the entry — the footer buttons and the `sameAs` array
-   both read from that list.
+1. **Confirm the TikTok handle.** `siteConfig.socials` now holds TikTok only
+   (`@velvetpixiecattery`), since the breeder confirmed there is no Facebook or Instagram account.
+   The handle itself was a guess in Phase 6 and still needs confirming against the live profile —
+   the footer buttons, the `sameAs` array and the FAQ wording all read from that list.
 2. **Publish the real registration numbers.** `siteConfig.registrations` is still `[PLACEHOLDER]`,
    which is why the announcement bar shows no "Reg #" and the schema omits `identifier`. Filling
    both values is a one-line change that lights up the header, the hero and the JSON-LD at once.
@@ -1053,3 +1053,155 @@ directory and in the FAQ's "where to read next" block.
 5. **Per-page social images.** `createMetadata()` accepts `image`; the cat profiles and guides could
    pass their own photograph once real photos exist, instead of the generated card.
 6. **Follow `DEPLOYMENT.md`** for the Vercel, Supabase, Resend and Cloudflare wiring.
+
+# Phase 7 — Real parent cats, the correct state, and one social channel
+
+## 1. What the breeder supplied
+
+- Eleven photographs across six breeding cats, sent as Imgur links, with roles only:
+  - Devon Rex king — `7EVpx3t`, `Pg7fObc`, born 2024 or later.
+  - Devon Rex queen — `zcpMI9K`, `q02f72F`, born December 2024 and younger than the king.
+  - Sphynx king I — `ZXtnMi3`, `TE7TuNV`.
+  - Sphynx king II — `IC2DFET`, `vzDjsYn`.
+  - Sphynx queen I — `yhJiHMz`.
+  - Sphynx queen II — `G635DT0`, `5XQz4aT`.
+- A location correction: the cattery is in New Jersey, not Florida. The supplied spelling
+  "West Oregon" was read as **West Orange** (the New Jersey township) and flagged for confirmation.
+- A channel correction: TikTok is the only social platform. WhatsApp and phone are used with
+  adopters the breeder already knows; email is the only way an adoption starts.
+
+## 2. Audit — what was wrong before this phase
+
+| Finding | Where | Why it mattered |
+| --- | --- | --- |
+| The whole site said Tampa, Florida | `site.ts`, `/contact`, `/breeding-rights`, enquiry form, email templates, `seo.ts` comment, docs | Wrong `PostalAddress`, wrong venue clause, wrong travel copy |
+| Facebook and Instagram buttons pointed at guessed profiles | `site.ts`, footer, `sameAs` | Sent adopters to pages the breeder does not control |
+| Six invented cats with invented registered names, birth dates, weights, titles, traits, screening dates and pedigrees | `src/data/cats.ts` | The most damaging kind of placeholder: specific medical claims about real animals |
+| Invented litters, kittens and reviews pointed at those cats | `src/data/litters.ts` | Claimed a real queen had a litter that may not exist |
+| Every cat rendered a "NEGATIVE" cardiac/DNA table even with no data | `HealthRecord` | Implied testing that had not been supplied |
+| Every cat rendered three generations of pedigree | `Pedigree` | Invented ancestry, the one thing a breeder is judged on |
+| Cat profile showed `—` for missing dates, weights and titles | cat detail | Looked broken and implied data existed |
+| Photo slots were empty grey frames on every live page | `Public/images/cats/` | The site's most visible content was missing |
+| Parent images had no `width`/`height` | `ParentCard`, `ParentsPreview`, cat detail | Layout shift; flagged by `audit:site` |
+
+## 3. What changed
+
+**Data**
+
+- `src/data/cats.ts` was replaced with six real records on stable slugs: `devon-rex-king`,
+  `devon-rex-queen`, `sphynx-king-1`, `sphynx-king-2`, `sphynx-queen-1`, `sphynx-queen-2`.
+- Only supplied facts are populated: breed, role, sex, birth date (where given), colour and pattern
+  where the photograph clearly shows them. Registered name, titles, weight, eye colour, microchip,
+  traits, pedigree and screening results are empty strings / empty arrays.
+- `Cat.born` accepts a partial ISO date (`YYYY` or `YYYY-MM`). `toPartialDate()` parses it,
+  `formatBirth()` renders "2024" / "December 2024" / "6 November 2026", and `ageFrom()` returns
+  `""` for a year-only birth rather than inventing a month.
+- `Photo` gained optional `width`/`height`; all eleven local photos carry their true dimensions.
+- `src/data/litters.ts` parent slugs now point at the real cats, so the fixture data still resolves.
+
+**Components**
+
+- `ParentCard`: renders real photos, hides Born / Colour / Age rows with no value, and falls back to
+  a labelled `MediaFrame` only when a cat genuinely has no photo.
+- `ParentsPreview`: real names, birth labels and one-line summaries; no invented health results.
+- `HealthRecord`: zeros render as "Sent on request" with the health email, not as "negative".
+- `Pedigree`: with no ancestors it renders a "sent in writing on request" panel instead of a tree.
+- Cat detail page: hides empty Born / Age / Colour / Eyes / Weight / Titles rows, keeps registration
+  and screening in an explicit "on request" state, and drops the empty traits grid.
+- All three cat photo renderers now pass `width`/`height`, which removed the only `audit:site`
+  warnings.
+
+**Copy, SEO and channels**
+
+- `site.ts` location is now West Orange, New Jersey; `pickupNote` reads from it. `/contact`,
+  `/breeding-rights` (venue + governing law), the enquiry form and both email templates all read
+  the same object, so the next location change is one edit.
+- Social list is TikTok only. The footer, `sameAs`, the scam warnings and the application referral
+  placeholder were updated to match.
+- Kings & Queens listing and cat metadata no longer promise pedigrees and screening dates on the
+  page; they promise them in writing on request.
+- FAQ scam guidance now names Facebook/Instagram impostor pages and WhatsApp-only sellers
+  accurately.
+
+**Assets**
+
+- `public/images/cats/` holds eleven WebP files (long edge ≤ 1600 px, quality 82) made from the
+  supplied originals. Each carries the same diagonal tile + corner wordmark used by
+  `src/lib/watermark.ts` (alpha 0.1) so the photos are usable on the site without being free stock.
+- The originals are not committed.
+
+## 4. Decisions worth knowing
+
+- **No invented cat facts.** Where the breeder did not supply a value, the field stays empty and
+  the UI hides it. This is why the Sphynx profiles look shorter than the Devon profiles: there was
+  no birth date to show.
+- **Call names are role names.** "Devon King", "Sphynx Queen II" are labels, not cat names. They
+  are the one thing to replace as soon as the breeder sends real call names.
+- **`<img>`, not `next/image`.** The same components render Supabase storage URLs and local files;
+  the storage host is not known at build time, so the repo already disables the rule. `width` and
+  `height` are passed explicitly instead.
+- **The staging litters stay.** They are demo fixtures, now attached to real parents. They are the
+  top launch blocker (see below), but deleting them would remove the nursery, archive and admin
+  demo paths the rest of the site is built around; that is a content decision for the breeder.
+
+## 5. Verification
+
+- `npm run typecheck` — clean.
+- `npm run lint` — clean.
+- `npm run build` — clean; all six `/kings-and-queens/[slug]` pages prerender.
+- `npm run audit:site` — 21 pages, 70 images, 305 internal links, zero warnings. Titles,
+  descriptions, canonicals, `og:image`, JSON-LD, alt text and inbound links all pass.
+- `npm run audit:lighthouse` (`CHROME_PATH=/usr/bin/chromium`) — every floor met:
+
+  | Page | Perf | A11y | BP | SEO | LCP | CLS |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Home | 94 | 100 | 100 | 100 | 3.0 s | 0 |
+  | Kings & Queens | 90 | 100 | 100 | 100 | 3.6 s | 0 |
+  | Available Kittens | 94 | 100 | 100 | 100 | 3.0 s | 0 |
+  | Apply | 95 | 100 | 100 | 100 | 2.8 s | 0 |
+  | Care guide | 95 | 100 | 100 | 100 | 2.9 s | 0.026 |
+  | FAQ | 99 | 100 | 100 | 100 | 2.2 s | 0 |
+  | Privacy | 96 | 100 | 100 | 100 | 2.7 s | 0.023 |
+
+- Visually checked at 1280 px: `/kings-and-queens`, both Devon profiles, the home page and the
+  footer.
+
+## 6. Still needed from the breeder
+
+1. Call names and registered names for all six cats, plus TICA/CFA registration numbers.
+2. Exact birth dates for the four Sphynx and the Devon king's month (only the year is known).
+3. Pedigrees (three generations) and the current screening record for each cat: test, lab, date,
+   result. The pages are built to publish them the moment they exist.
+4. Colour, pattern, eye colour and weight for each cat, confirmed rather than read from a photo.
+5. The real TikTok URL — `@velvetpixiecattery` is still a Phase 6 guess — and a decision on whether
+   a WhatsApp number should be published. None is currently shown.
+6. Permission and provenance for the hero photograph (`hero-breeder.jpg`) and the remaining
+   placeholder media slots (nursery, home).
+7. Real litter, kitten and review records, or an instruction to hide those sections until the next
+   litter.
+
+## 7. Launch blockers
+
+1. **Staging litters, kittens and reviews are still served as if they were real**, and they name the
+   real parents. Replace them with the breeder's records (or switch every staging litter to
+   `planned`, which renders nowhere) before the site is public.
+2. **`siteConfig.registrations` is still `[PLACEHOLDER]`.** The announcement bar and JSON-LD
+   `identifier` stay dark until the real numbers are entered.
+3. **The parent records are structurally complete but factually thin.** They are honest, not yet
+   persuasive: no names, no pedigree, no screening dates.
+4. **Location spelling.** Confirm West Orange before the `PostalAddress` is indexed.
+
+## 8. Bing indexing (added after the Phase 7 hand-off)
+
+Bing crawls the site the same way Google does, but it needs to be told about the domain once. The
+repo is now ready for that:
+
+- `src/app/robots.ts` emits an explicit `bingbot` block (same `Allow: /` and the same four
+  disallows as `*`), plus `Host:` and `Sitemap:` for the canonical `www` origin.
+- `src/app/layout.tsx` emits `<meta name="msvalidate.01">` only when `BING_SITE_VERIFICATION` is set,
+  and the Google equivalent from `GOOGLE_SITE_VERIFICATION`. No token is committed, and the build
+  without the variable contains no verification tag at all (checked).
+- `public/98aef14fa219a9c2f981240674a9a5a5.txt` is an IndexNow key. `npm run indexnow` reads the live
+  sitemap and POSTs every URL to `https://api.indexnow.org/indexnow`; `--dry-run` prints the list.
+  Verified against a local stub: 21 URLs, correct `host`, `key` and `keyLocation`.
+- `DEPLOYMENT.md` §6 has the four manual steps (add site, paste token, submit sitemap, run IndexNow).

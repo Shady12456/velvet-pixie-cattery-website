@@ -73,9 +73,12 @@ export function SiteFooter() {
 
             <div className="mt-8">
               <p className="text-[0.8125rem] uppercase tracking-[0.2em] text-ivory/80">
-                Follow the litters
+                Follow the litters on TikTok
               </p>
               <SocialLinks className="mt-3" />
+              <p className="mt-3 text-[0.8125rem] leading-relaxed text-ivory/80">
+                TikTok is our only social account. Email is the way to start an adoption.
+              </p>
             </div>
           </div>
 

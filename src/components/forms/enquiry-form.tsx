@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { siteConfig } from "@/lib/site";
+
 type Status = "idle" | "submitting" | "success" | "error";
 
 type ApiResponse = {
@@ -25,7 +27,7 @@ const topics = [
 
 const deliveryOptions = [
   { value: "", label: "No preference yet" },
-  { value: "pickup", label: "Pickup in Tampa, Florida" },
+  { value: "pickup", label: `Pickup in ${siteConfig.location.display}` },
   { value: "flight-nanny", label: "In-cabin flight nanny" },
   { value: "unsure", label: "Not sure — I would like advice" },
 ];
@@ -167,8 +169,7 @@ export function EnquiryForm() {
             ))}
           </select>
           <p className="mt-2 text-[0.8125rem] leading-relaxed text-espresso-muted">
-            Pickup is in Tampa, Florida. When travel is needed it is an in-cabin flight nanny — never
-            cargo — and the cost is quoted in the application packet.
+            {siteConfig.location.pickupNote} The cost of travel is quoted in the application packet.
           </p>
         </div>
 

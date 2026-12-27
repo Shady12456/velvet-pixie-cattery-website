@@ -37,20 +37,38 @@ function parseIsoDate(iso: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** Accepts a full ISO date, `YYYY-MM` or `YYYY` so a known-year-only birth is not invented. */
+function parsePartialDate(value: string): Date | null {
+  const trimmed = value.trim();
+  if (/^\d{4}$/.test(trimmed)) return new Date(`${trimmed}-01-01T00:00:00Z`);
+  if (/^\d{4}-\d{2}$/.test(trimmed)) return new Date(`${trimmed}-01T00:00:00Z`);
+  return parseIsoDate(trimmed);
+}
+
 export function formatDate(iso: string): string {
   const date = parseIsoDate(iso);
   return date ? dateFormat.format(date) : "";
 }
 
 export function formatMonthYear(iso: string): string {
-  const date = parseIsoDate(iso);
+  const date = parsePartialDate(iso);
   return date
     ? new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date)
     : "";
 }
 
+/** Birth label that never adds precision the record does not have. */
+export function formatBirth(value: string): string {
+  const trimmed = value.trim();
+  if (/^\d{4}$/.test(trimmed)) return trimmed;
+  if (/^\d{4}-\d{2}$/.test(trimmed)) return formatMonthYear(trimmed);
+  return formatDate(trimmed);
+}
+
 export function ageFrom(iso: string): string {
-  const born = parseIsoDate(iso);
+  // A year on its own is not enough to print an age without guessing the month.
+  if (/^\d{4}$/.test(iso.trim())) return "";
+  const born = parsePartialDate(iso);
   if (!born) return "—";
   const now = new Date();
   let months = (now.getUTCFullYear() - born.getUTCFullYear()) * 12;

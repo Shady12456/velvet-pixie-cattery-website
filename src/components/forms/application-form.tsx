@@ -478,7 +478,7 @@ export function ApplicationForm({ selection }: { selection?: Selection }) {
                 name="referralSource"
                 type="text"
                 className={inputClass}
-                placeholder="Referral, Instagram, TICA listing…"
+                placeholder="Referral, TikTok, TICA listing…"
               />
             </div>
           </div>

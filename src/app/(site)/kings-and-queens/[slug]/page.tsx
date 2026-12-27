@@ -10,7 +10,7 @@ import { PageCta } from "@/components/ui/page-cta";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ageFrom, breedLabels, formatDate, roleLabels } from "@/data";
+import { ageFrom, breedLabels, formatBirth, formatDate, roleLabels } from "@/data";
 import { getCat, getCats, getLitters } from "@/lib/cms";
 import { absoluteUrl, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -32,11 +32,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Cat not found" };
   }
 
+  const breed = breedLabels[cat.breed];
+  const role = roleLabels[cat.role];
+  const identity = cat.registeredName ? `${cat.registeredName} (${cat.callName})` : cat.callName;
+
   return createMetadata({
-    title: `${cat.callName} — ${breedLabels[cat.breed]} ${roleLabels[cat.role]}`,
-    description: `${cat.registeredName} (${cat.callName}) is a health-tested ${breedLabels[cat.breed]} ${roleLabels[cat.role].toLowerCase()} at Velvet Pixie Cattery. Pedigree, HCM echocardiogram, FeLV/FIV and DNA panel results.`,
+    title: `${cat.callName} — ${breed} ${role}`,
+    description: `${identity} is a ${breed} ${role.toLowerCase()} at Velvet Pixie Cattery. Photos, pedigree and the current screening record are available on request.`,
     path: `/kings-and-queens/${cat.slug}`,
-    keywords: [`${breedLabels[cat.breed]} ${roleLabels[cat.role]}`, cat.registeredName],
+    keywords: [`${breed} ${role}`, ...(cat.registeredName ? [cat.registeredName] : [])],
   });
 }
 
@@ -46,6 +50,9 @@ export default async function CatPage({ params }: PageProps) {
   if (!cat) notFound();
 
   const tone = cat.breed === "devon-rex" ? "mulberry" : "clay";
+  const born = formatBirth(cat.born);
+  const age = ageFrom(cat.born);
+  const colour = [cat.colour, cat.pattern.toLowerCase()].filter(Boolean).join(" ");
   const [litters, cats] = await Promise.all([getLitters(), getCats()]);
   const relatedLitters = litters.filter(
     (litter) => litter.sireSlug === cat.slug || litter.damSlug === cat.slug,
@@ -60,40 +67,52 @@ export default async function CatPage({ params }: PageProps) {
         title={
           <>
             {cat.callName}
-            <span className="mt-3 block font-display text-[0.32em] italic tracking-[0.02em] text-champagne-light">
-              {cat.registeredName}
-            </span>
+            {cat.registeredName ? (
+              <span className="mt-3 block font-display text-[0.32em] italic tracking-[0.02em] text-champagne-light">
+                {cat.registeredName}
+              </span>
+            ) : null}
           </>
         }
         lead={cat.summary}
         aside={
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border border-ivory/20 bg-ivory/5 p-6 text-[0.875rem]">
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Born</dt>
-              <dd className="mt-1 text-ivory">{formatDate(cat.born)}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Age</dt>
-              <dd className="mt-1 text-ivory">{ageFrom(cat.born)}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Colour</dt>
-              <dd className="mt-1 text-ivory">
-                {cat.colour} {cat.pattern.toLowerCase()}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Eyes</dt>
-              <dd className="mt-1 text-ivory">{cat.eyeColour}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Weight</dt>
-              <dd className="mt-1 text-ivory">{cat.weight}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Titles</dt>
-              <dd className="mt-1 text-ivory">{cat.titles.length ? cat.titles[0] : "—"}</dd>
-            </div>
+            {born ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Born</dt>
+                <dd className="mt-1 text-ivory">{born}</dd>
+              </div>
+            ) : null}
+            {age && age !== "—" ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Age</dt>
+                <dd className="mt-1 text-ivory">{age}</dd>
+              </div>
+            ) : null}
+            {colour ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Colour</dt>
+                <dd className="mt-1 text-ivory">{colour}</dd>
+              </div>
+            ) : null}
+            {cat.eyeColour ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Eyes</dt>
+                <dd className="mt-1 text-ivory">{cat.eyeColour}</dd>
+              </div>
+            ) : null}
+            {cat.weight && cat.weight !== "—" ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Weight</dt>
+                <dd className="mt-1 text-ivory">{cat.weight}</dd>
+              </div>
+            ) : null}
+            {cat.titles.length ? (
+              <div>
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Titles</dt>
+                <dd className="mt-1 text-ivory">{cat.titles[0]}</dd>
+              </div>
+            ) : null}
           </dl>
         }
       />
@@ -117,6 +136,8 @@ export default async function CatPage({ params }: PageProps) {
                   <img
                     src={photo.url}
                     alt={photo.alt ?? `${cat.callName}, ${cat.breed === "sphynx" ? "Sphynx" : "Devon Rex"} at Velvet Pixie Cattery`}
+                    width={photo.width}
+                    height={photo.height}
                     className="aspect-[3/4] w-full border border-stone object-cover"
                     loading="lazy"
                     decoding="async"
@@ -144,16 +165,18 @@ export default async function CatPage({ params }: PageProps) {
               <h2 className="text-[1.5rem] leading-tight text-espresso">Temperament</h2>
               <p className="mt-3 text-[1rem] leading-relaxed text-espresso-soft">{cat.temperament}</p>
 
-              <dl className="mt-7 grid gap-px border border-stone bg-stone sm:grid-cols-2">
-                {cat.traits.map((trait) => (
-                  <div key={trait.label} className="bg-ivory px-4 py-3.5">
-                    <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-espresso-muted">
-                      {trait.label}
-                    </dt>
-                    <dd className="mt-1 text-[0.9375rem] text-espresso-soft">{trait.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              {cat.traits.length > 0 ? (
+                <dl className="mt-7 grid gap-px border border-stone bg-stone sm:grid-cols-2">
+                  {cat.traits.map((trait) => (
+                    <div key={trait.label} className="bg-ivory px-4 py-3.5">
+                      <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-espresso-muted">
+                        {trait.label}
+                      </dt>
+                      <dd className="mt-1 text-[0.9375rem] text-espresso-soft">{trait.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
 
               <div className="mt-7 border-t border-stone pt-5">
                 <p className="text-[0.625rem] uppercase tracking-[0.18em] text-espresso-muted">
@@ -183,7 +206,7 @@ export default async function CatPage({ params }: PageProps) {
                 Where the <em className="italic text-plum">type</em> comes from.
               </>
             }
-            lead="Structure, coat and temperament are not accidents. This is the three-generation picture we breed from."
+            lead="Structure, coat and temperament are not accidents. The three-generation pedigree is part of the paperwork that travels with every kitten."
           />
           <Reveal className="mt-10">
             <Pedigree cat={cat} />

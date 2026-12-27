@@ -107,7 +107,7 @@ Nothing is owed to submit this form, and no payment is ever requested from a soc
 If you need to add anything, reply to this email or write to ${siteConfig.emails.adoptions}.
 
 Velvet Pixie Cattery
-Tampa, Florida
+${siteConfig.location.display}
 ${siteConfig.url}`,
     html: shell(
       `Thank you, ${name}.`,
@@ -122,7 +122,7 @@ ${siteConfig.url}`,
        <p style="margin:14px 0 0 0;">If you need to add anything, reply to this email or write to
          <a href="mailto:${siteConfig.emails.adoptions}" style="color:${PLUM};">${siteConfig.emails.adoptions}</a>.
        </p>`,
-      `Velvet Pixie Cattery · Tampa, Florida<br/><a href="${siteConfig.url}" style="color:${PLUM};">${siteConfig.domain}</a><br/>
+      `Velvet Pixie Cattery · ${siteConfig.location.display}<br/><a href="${siteConfig.url}" style="color:${PLUM};">${siteConfig.domain}</a><br/>
        Only ever contact us at @${siteConfig.domain}.`,
     ),
   };
@@ -217,7 +217,7 @@ const topicLabels: Record<string, string> = {
 };
 
 const deliveryLabels: Record<string, string> = {
-  pickup: "Pickup in Tampa",
+  pickup: `Pickup in ${siteConfig.location.city}`,
   "flight-nanny": "Flight nanny (in-cabin)",
   unsure: "Not decided yet",
 };
@@ -268,7 +268,7 @@ Your message reached us. We answer enquiries personally, usually within two busi
 If your question is about a kitten you have already applied for, write to ${siteConfig.emails.adoptions} and quote the name of the kitten.
 
 Velvet Pixie Cattery
-Tampa, Florida
+${siteConfig.location.display}
 ${siteConfig.url}`,
     html: shell(
       `We have your message, ${name}.`,
@@ -276,7 +276,7 @@ ${siteConfig.url}`,
       `<p style="margin:0;">If your question is about a kitten you have already applied for, write to
         <a href="mailto:${siteConfig.emails.adoptions}" style="color:${PLUM};">${siteConfig.emails.adoptions}</a>
         and quote the kitten's name.</p>`,
-      `Velvet Pixie Cattery · Tampa, Florida<br/><a href="${siteConfig.url}" style="color:${PLUM};">${siteConfig.domain}</a>`,
+      `Velvet Pixie Cattery · ${siteConfig.location.display}<br/><a href="${siteConfig.url}" style="color:${PLUM};">${siteConfig.domain}</a>`,
     ),
   };
 }

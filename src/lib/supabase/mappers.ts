@@ -112,7 +112,14 @@ function photos(value: unknown): Photo[] {
         const url = (item as { url?: unknown }).url;
         if (typeof url !== "string") return null;
         const alt = (item as { alt?: unknown }).alt;
-        return { url, alt: typeof alt === "string" ? alt : undefined };
+        const width = (item as { width?: unknown }).width;
+        const height = (item as { height?: unknown }).height;
+        return {
+          url,
+          alt: typeof alt === "string" ? alt : undefined,
+          width: typeof width === "number" ? width : undefined,
+          height: typeof height === "number" ? height : undefined,
+        };
       }
       return null;
     })

@@ -20,7 +20,7 @@ import { publishedValue, siteConfig } from "@/lib/site";
 export const metadata: Metadata = createMetadata({
   title: "Kings & Queens",
   description:
-    "Meet the Devon Rex and Sphynx kings and queens behind Velvet Pixie Cattery — pedigrees, cardiac screenings, DNA panels and temperament notes for every breeding cat.",
+    "Meet the Devon Rex and Sphynx kings and queens behind Velvet Pixie Cattery — photos, breed, colour and the records we share on request for every breeding cat.",
   path: "/kings-and-queens",
 });
 
@@ -86,7 +86,7 @@ export default async function KingsAndQueensPage({ searchParams }: PageProps) {
         eyebrow="The cattery"
         breadcrumb="Home"
         title="Kings &amp; Queens"
-        lead="The cats behind every litter. Each profile carries the registered name, pedigree, screening dates and an honest temperament note — because you should know exactly what you are bringing home."
+        lead="The cats behind every litter. Each profile shows the photos and details we can confirm here — the registered name, pedigree and current screening record are sent in writing on request."
         aside={
           <div className="flex flex-wrap gap-3">
             <RegistryBadge
@@ -113,7 +113,7 @@ export default async function KingsAndQueensPage({ searchParams }: PageProps) {
               </span>
             </h2>
             <p className="text-[0.8125rem] uppercase tracking-[0.16em] text-espresso-muted">
-              Health-tested · Registered · Home-raised
+              Registered · Home-raised · Records on request
             </p>
           </div>
 

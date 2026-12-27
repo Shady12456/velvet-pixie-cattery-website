@@ -69,9 +69,10 @@ phase.
 - Pure helpers can still come from `@/data`: `formatDate`, `ageFrom`, `breedLabels`, `roleLabels`,
   status labels, and types. `litterParents`/`reviewsForLitter` are mock-only — pages compute parents
   from `getCats()` and pass them into `LitterBlock`, which no longer looks anything up itself.
-- `cats.ts`, `litters.ts` and `reviews.ts` hold **staging records** — invented names, dates, test
-  results and adopter quotes. Neither may ship as real content, and there is no SQL seed in the repo —
-  `supabase/seed.sql` is gitignored so staging rows can never be committed.
+- `litters.ts` and `reviews.ts` still hold **staging records** — invented kitten names, dates and
+  adopter quotes. They may not ship as real content, and there is no SQL seed in the repo —
+  `supabase/seed.sql` is gitignored so staging rows can never be committed. The cats in `cats.ts`
+  are real records (see below).
 - `LitterStatus` gained `planned`; a planned litter renders nowhere yet by design.
 - Reviews: public reads are RLS-limited to `status = 'published'`, so the UI must not display counts of
   pending reviews. Submissions POST to `/api/reviews` and land as `pending`.
@@ -97,8 +98,21 @@ phase.
 - `supabase/schema.sql` (tables, RLS, buckets, triggers) and `supabase/README.md` (setup, staff row,
   RLS table). No seed data is committed; `supabase/seed.sql` is gitignored for local use only.
 - `src/lib/forms|email|validation|rate-limit|applications|formspree.ts` hold the delivery pipeline.
-- Location is real now: `siteConfig.location` = Tampa, Florida, surfaced in the footer, `/contact` and
-  the JSON-LD `PostalAddress`.
+- Location is real now: `siteConfig.location` = West Orange, New Jersey, surfaced in the footer,
+  `/contact`, the breeding-rights venue and the JSON-LD `PostalAddress`.
+- **One social account.** `siteConfig.socials` holds TikTok only. Facebook and Instagram entries were
+  removed, so the footer buttons, `sameAs` arrays and the FAQ scam warnings all agree: any profile
+  on another platform using the cattery name is an impostor. WhatsApp is mentioned in copy (existing
+  adopters only) but has no link because no number is published — do not invent one.
+- **The six parent cats are real records with no invented facts.** `src/data/cats.ts` carries the
+  supplied photos (`public/images/cats/`, watermarked with the cattery brand) and only the birth
+  details the owner gave. Registered names, pedigrees and screening results are intentionally blank:
+  `Pedigree` and `HealthRecord` render an "on request" state, and `ParentCard` / the cat detail page
+  hide date and colour rows they have no value for. Never fill those in with guesses.
+- Birth dates may be partial (`YYYY` or `YYYY-MM`). Use `formatBirth()` for display; `formatDate()`
+  stays strict ISO. `ageFrom()` returns `""` for a year-only birth rather than guessing a month.
+- The litters, kittens and reviews in `src/data/` are still staging content. They now point at the
+  real cat slugs, but they are demo records and must be replaced before launch.
 
 ### Accounts, the desk and media (Phase 5)
 
@@ -157,6 +171,10 @@ phase.
 - Accessible names must contain the visible text: keep a real space between the logo's two spans and
   include the visible "Aa" in the text-size button's label.
 - Above-the-fold images are eager, never lazy — a lazy 36 px badge became the LCP element once.
+- Bing: `robots.txt` names `bingbot` explicitly (same allow/disallow as `*`), the root layout emits
+  `<meta name="msvalidate.01">` only when `BING_SITE_VERIFICATION` is set, and `npm run indexnow`
+  submits the live sitemap to IndexNow. The key is the committed `public/<key>.txt`; rotate with
+  `INDEXNOW_KEY` plus a matching file. Never hardcode a verification token in the repo.
 - Two audit scripts, both worth running before any push that touches content or layout:
   `npm run audit:site` (needs a running server; checks titles, descriptions, canonicals, `og:image`,
   JSON-LD, alt text, placeholders, inbound internal links) and `npm run audit:lighthouse`

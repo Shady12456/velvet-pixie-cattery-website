@@ -171,7 +171,7 @@ export function websiteJsonLd() {
 /**
  * The cattery is a real place with a real address region, so the home page
  * carries a LocalBusiness node alongside the Organization. Answer engines use
- * it for "Devon Rex breeder near Tampa" style questions; nothing here invents a
+ * it for "Devon Rex breeder near West Orange" style questions; nothing here invents a
  * street address or a phone number we do not have.
  */
 export function localBusinessJsonLd() {

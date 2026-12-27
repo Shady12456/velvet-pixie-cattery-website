@@ -21,7 +21,7 @@ export const siteConfig = {
   locale: "en_US",
   tagline: "TICA & CFA registered Devon Rex and Sphynx, raised underfoot.",
   description:
-    "Velvet Pixie Cattery is a TICA & CFA registered Devon Rex and Sphynx cattery in Tampa, Florida. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
+    "Velvet Pixie Cattery is a TICA & CFA registered Devon Rex and Sphynx cattery in West Orange, New Jersey. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
   keywords: [
     "Devon Rex breeder",
     "Sphynx breeder",
@@ -38,13 +38,13 @@ export const siteConfig = {
     cfa: "[PLACEHOLDER]",
   },
   location: {
-    city: "Tampa",
-    region: "Florida",
-    regionCode: "FL",
+    city: "West Orange",
+    region: "New Jersey",
+    regionCode: "NJ",
     country: "United States",
     countryCode: "US",
-    display: "Tampa, Florida",
-    pickupNote: "Pickup is in Tampa, Florida. Travel is by in-cabin flight nanny only — never cargo.",
+    display: "West Orange, New Jersey",
+    pickupNote: "Pickup is in West Orange, New Jersey. Travel is by in-cabin flight nanny only — never cargo.",
   },
   emails: {
     adoptions: "adoptions@velvetpixiecattery.com",
@@ -57,18 +57,6 @@ export const siteConfig = {
       handle: "@velvetpixiecattery",
       href: "https://www.tiktok.com/@velvetpixiecattery",
       icon: "tiktok",
-    },
-    {
-      label: "Facebook",
-      handle: "Velvet Pixie Cattery",
-      href: "https://facebook.com/velvetpixiecattery",
-      icon: "facebook",
-    },
-    {
-      label: "Instagram",
-      handle: "@velvetpixiecattery",
-      href: "https://instagram.com/velvetpixiecattery",
-      icon: "instagram",
     },
   ],
   cta: {

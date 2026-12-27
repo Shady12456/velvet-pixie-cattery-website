@@ -26,7 +26,7 @@ Vercel.
 
 ## 1. Supabase
 
-1. Create a project (pick the region closest to Tampa — `us-east-1`).
+1. Create a project (pick the region closest to West Orange, New Jersey — `us-east-1`).
 2. **SQL editor → paste and run `supabase/schema.sql`.** Then run
    `supabase/migrations/0002-accounts-and-review-media.sql` if your project predates it (running it
    twice is safe; every statement is idempotent).
@@ -184,11 +184,38 @@ Then, by hand:
       from Phase 6 — it must stay fixed).
 
 Finally: add the property to Google Search Console and Bing Webmaster Tools and submit
-`https://www.velvetpixiecattery.com/sitemap.xml`.
+`https://www.velvetpixiecattery.com/sitemap.xml` — the steps, including the IndexNow ping, are in
+section 6.
 
 ---
 
-## 6. Routine operations
+## 6. Search engines: Bing, IndexNow and Google
+
+The site is crawlable out of the box. `robots.txt` allows `/` for every crawler (and names `bingbot`
+explicitly), disallows only `/api/`, `/admin`, `/account` and `/auth`, and points at the sitemap.
+Every public page is prerendered with `index, follow`, a canonical URL and an `og:image`, so there is
+nothing to un-block.
+
+Bing needs one manual step per domain, then nothing else:
+
+1. <https://www.bing.com/webmasters> → **Add site** → `https://www.velvetpixiecattery.com`.
+2. Choose **HTML meta tag**, copy the `content` value (it looks like `A1B2C3…`), add it in Vercel as
+   `BING_SITE_VERIFICATION`, and redeploy. The tag is emitted only when the variable exists, so no
+   placeholder token ships in the repo. `GOOGLE_SITE_VERIFICATION` works the same way for Search
+   Console.
+3. **Sitemaps** → submit `https://www.velvetpixiecattery.com/sitemap.xml`.
+4. Run `npm run indexnow` after the first deploy and after any content release. It reads the live
+   sitemap and posts every URL to <https://www.indexnow.org>, which Bing, Yandex and Seznam share.
+   The key is the committed `public/<key>.txt` file; it is a public token, not a secret.
+   `npm run indexnow -- --dry-run` prints the URL list without sending it.
+
+Keep the canonical host on `www`: `siteConfig.url` is `https://www.velvetpixiecattery.com` and
+`robots.txt` repeats it as `Host:`. Add the apex as a separate Bing site only if Cloudflare still
+redirects it — a second property on a redirecting host splits the index.
+
+---
+
+## 7. Routine operations
 
 | Task | How |
 | --- | --- |
@@ -196,13 +223,14 @@ Finally: add the property to Google Search Console and Bing Webmaster Tools and 
 | Change copy that is not in the database | Edit the file in `src/`, push to `main` |
 | Re-check SEO after content changes | `BASE_URL=… npm run audit:site` |
 | Re-check performance | `BASE_URL=… npm run audit:lighthouse` |
+| Tell Bing about new or changed pages | `BASE_URL=https://www.velvetpixiecattery.com npm run indexnow` (see §6) |
 | Rotate the Resend key | Resend → API keys → revoke, create, update Vercel, redeploy |
 | Rotate the Supabase service key | Supabase → Settings → API → *Reset*, update Vercel, redeploy |
 | Restore data | Supabase → Backups |
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
@@ -217,7 +245,7 @@ Finally: add the property to Google Search Console and Bing Webmaster Tools and 
 
 ---
 
-## 8. What is still a placeholder
+## 9. What is still a placeholder
 
 These are deliberately unresolved and are safe to leave until the owner supplies them:
 

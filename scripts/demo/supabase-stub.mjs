@@ -218,7 +218,7 @@ function reviewRows() {
   seeded.push({
     id: uuidFrom("review-demo-pending"),
     client_name: "Demo submission (pending)",
-    location: "Tampa, FL",
+    location: "West Orange, NJ",
     kitten_name: "Demo",
     breed: "devon-rex",
     litter_id: null,

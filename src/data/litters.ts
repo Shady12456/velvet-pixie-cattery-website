@@ -11,11 +11,11 @@ export const litters: Litter[] = [
     breed: "devon-rex",
     born: "2026-11-06",
     status: "nursery",
-    sireSlug: "aether",
-    damSlug: "marigold",
+    sireSlug: "devon-rex-king",
+    damSlug: "devon-rex-queen",
     goHomeFrom: "2027-01-29",
     story:
-      "Four kittens, all thriving. Goldie is raising them in the corner of the living room, so they are already used to the vacuum, the doorbell and being picked up without warning.",
+      "Four kittens, all thriving. Our Devon queen is raising them in the corner of the living room, so they are already used to the vacuum, the doorbell and being picked up without warning.",
     kittens: [
       {
         slug: "pip-litter-vii",
@@ -66,11 +66,11 @@ export const litters: Litter[] = [
     breed: "sphynx",
     born: "2026-11-24",
     status: "nursery",
-    sireSlug: "onyx-ember",
-    damSlug: "saffron-silk",
+    sireSlug: "sphynx-king-1",
+    damSlug: "sphynx-queen-1",
     goHomeFrom: "2027-02-16",
     story:
-      "Saffy's second litter and her easiest. Three kittens, all strong, all loud. They will be bathed weekly from four weeks so the routine is normal before they leave.",
+      "Our Sphynx queen's second litter, and her easiest. Three kittens, all strong, all loud. They will be bathed weekly from four weeks so the routine is normal before they leave.",
     kittens: [
       {
         slug: "nori-litter-viii",
@@ -111,11 +111,11 @@ export const litters: Litter[] = [
     breed: "devon-rex",
     born: "2026-02-20",
     status: "archived",
-    sireSlug: "obsidian-meridian",
-    damSlug: "marigold",
+    sireSlug: "devon-rex-king",
+    damSlug: "devon-rex-queen",
     goHomeFrom: "2026-05-15",
     story:
-      "Three kittens from Merrick and Goldie. All placed by five months, all still in touch — two of them have sent photos every year since.",
+      "Three kittens from our Devon king and queen. All placed by five months, all still in touch — two of them have sent photos every year since.",
     kittens: [
       {
         slug: "kestrel-litter-vi",
@@ -156,11 +156,11 @@ export const litters: Litter[] = [
     breed: "sphynx",
     born: "2025-09-12",
     status: "archived",
-    sireSlug: "onyx-ember",
-    damSlug: "juniper",
+    sireSlug: "sphynx-king-1",
+    damSlug: "sphynx-queen-2",
     goHomeFrom: "2025-12-05",
     story:
-      "June's first litter, and the one where we learned she is a natural. Two kittens, both placed with families who had been on the waitlist for over a year.",
+      "Our Sphynx queen's first litter, and the one where we learned she is a natural. Two kittens, both placed with families who had been on the waitlist for over a year.",
     kittens: [
       {
         slug: "marlowe-litter-v",
@@ -191,11 +191,11 @@ export const litters: Litter[] = [
     breed: "devon-rex",
     born: "2025-04-03",
     status: "archived",
-    sireSlug: "aether",
-    damSlug: "marigold",
+    sireSlug: "devon-rex-king",
+    damSlug: "devon-rex-queen",
     goHomeFrom: "2025-06-26",
     story:
-      "Three kittens from Ash and Goldie — the litter that produced our first repeat adopter. Every family still writes at Christmas.",
+      "Three kittens from our Devon king and queen — the litter that produced our first repeat adopter. Every family still writes at Christmas.",
     kittens: [
       {
         slug: "willa-litter-iv",

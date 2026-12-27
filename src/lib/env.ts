@@ -12,6 +12,14 @@ export const publicEnv = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.velvetpixiecattery.com",
 } as const;
 
+/** Search-engine ownership tokens. Optional: the tag is only emitted when set. */
+export const verificationEnv = {
+  google: process.env.GOOGLE_SITE_VERIFICATION ?? "",
+  bing: process.env.BING_SITE_VERIFICATION ?? "",
+  indexNowKey: process.env.INDEXNOW_KEY ?? "",
+} as const;
+
+
 export const serverEnv = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   resendApiKey: process.env.RESEND_API_KEY ?? "",

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 
-import { siteConfig } from "@/lib/site";
+import { verificationEnv } from "@/lib/env";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { siteConfig } from "@/lib/site";
 
 import "./globals.css";
 
@@ -23,6 +24,10 @@ const inter = Inter({
   display: "swap",
 });
 
+const verification: Metadata["verification"] = {};
+if (verificationEnv.google) verification.google = verificationEnv.google;
+if (verificationEnv.bing) verification.other = { "msvalidate.01": verificationEnv.bing };
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -36,6 +41,7 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   publisher: siteConfig.name,
   category: "pets",
+  verification: Object.keys(verification).length > 0 ? verification : undefined,
   alternates: { canonical: siteConfig.url },
   openGraph: {
     type: "website",

@@ -12,7 +12,7 @@ import { siteConfig } from "@/lib/site";
 export const metadata: Metadata = createMetadata({
   title: "Contact",
   description:
-    "Write to Velvet Pixie Cattery in Tampa, Florida. Applications, health records and general enquiries each have their own address, and every message is answered by a person.",
+    "Write to Velvet Pixie Cattery in West Orange, New Jersey. Applications, health records and general enquiries each have their own address, and every message is answered by a person.",
   path: "/contact",
 });
 
@@ -50,7 +50,7 @@ export default async function ContactPage() {
         eyebrow="Contact"
         breadcrumb="Home"
         title="Write to us"
-        lead="Three addresses, one inbox each, and a person at the other end. Nothing is answered by a bot, and nothing is ever arranged through a social media DM."
+        lead="Three addresses, one inbox each, and a person at the other end. Email is how every adoption starts; TikTok is our only social account, and we never take a deposit over a DM."
         aside={
           <dl className="grid gap-3 border border-ivory/20 bg-ivory/5 p-6 text-[0.875rem]">
             <div className="flex items-baseline justify-between gap-4">
@@ -64,6 +64,10 @@ export default async function ContactPage() {
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Travel</dt>
               <dd className="text-ivory">In-cabin only</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Social</dt>
+              <dd className="text-ivory">TikTok only</dd>
             </div>
           </dl>
         }
@@ -116,14 +120,18 @@ export default async function ContactPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-5 border-t border-stone pt-4 text-[0.875rem] leading-relaxed text-espresso-muted">
+                TikTok is the only social platform we use. We sometimes reply on WhatsApp to adopters
+                we already know, but every adoption starts by email and is agreed in writing.
+              </p>
             </div>
 
             <div className="border border-stone p-7">
-              <h2 className="text-[1.15rem] text-espresso">Tampa, Florida</h2>
+              <h2 className="text-[1.15rem] text-espresso">{siteConfig.location.display}</h2>
               <p className="mt-4 text-[0.9375rem] leading-relaxed text-espresso-soft">
                 The cattery is a private family home, so visits are by appointment once an
-                application is in. Pickup happens in Tampa; when travel is needed it is an in-cabin
-                flight nanny, never cargo.
+                application is in. Pickup happens in {siteConfig.location.city}; when travel is
+                needed it is an in-cabin flight nanny, never cargo.
               </p>
               <p className="mt-4 border-t border-stone pt-4 text-[0.875rem] leading-relaxed text-espresso-muted">
                 We do not publish a street address. Any message quoting one and asking for a deposit

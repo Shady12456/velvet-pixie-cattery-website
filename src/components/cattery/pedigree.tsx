@@ -35,6 +35,32 @@ function Branch({ ancestor, side }: { ancestor: PedigreeAncestor; side: string }
 }
 
 export function Pedigree({ cat }: { cat: Cat }) {
+  const hasPedigree = Boolean(cat.pedigree.sire.name || cat.pedigree.dam.name);
+
+  if (!hasPedigree) {
+    return (
+      <div className="border border-stone bg-alabaster/50">
+        <div className="border-b border-stone px-6 py-5">
+          <h3 className="text-[1.15rem] text-espresso">Pedigree</h3>
+          <p className="mt-1 text-[0.875rem] leading-relaxed text-espresso-muted">
+            Three generations, sent with the kitten paperwork.
+          </p>
+        </div>
+        <div className="px-6 py-8">
+          <p className="max-w-xl text-[0.9375rem] leading-relaxed text-espresso-soft">
+            The pedigree for this cat is sent in writing on request, together with the registration
+            papers. We do not publish ancestors we have not verified.
+          </p>
+        </div>
+        <div className="border-t border-stone px-6 py-4">
+          <p className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">
+            {[cat.registeredName, cat.colour, cat.pattern.toLowerCase()].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="border border-stone bg-alabaster/50">
       <div className="border-b border-stone px-6 py-5">
@@ -52,7 +78,7 @@ export function Pedigree({ cat }: { cat: Cat }) {
 
       <div className="border-t border-stone px-6 py-4">
         <p className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">
-          {cat.registeredName} · {cat.colour} {cat.pattern.toLowerCase()}
+          {[cat.registeredName, cat.colour, cat.pattern.toLowerCase()].filter(Boolean).join(" · ")}
         </p>
       </div>
     </div>
