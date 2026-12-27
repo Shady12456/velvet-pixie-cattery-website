@@ -100,12 +100,25 @@ export default async function CareGuidesPage() {
             {articles.map((article, index) => (
               <Reveal key={article.slug} delay={index * 90}>
                 <article className="group flex h-full flex-col border border-stone bg-ivory transition-colors duration-500 hover:border-champagne">
-                  <MediaFrame
-                    label={article.category}
-                    aspect="landscape"
-                    tone={article.breed === "sphynx" ? "champagne" : "plum"}
-                    showNote={false}
-                  />
+                  {article.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- covers may live on the storage host, unknown at build time
+                    <img
+                      src={article.coverImage}
+                      alt={`${breedLabels[article.breed]} photographed at Velvet Pixie Cattery`}
+                      width={600}
+                      height={450}
+                      className="aspect-[4/3] w-full border-b border-stone object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <MediaFrame
+                      label={article.category}
+                      aspect="landscape"
+                      tone={article.breed === "sphynx" ? "champagne" : "plum"}
+                      showNote={false}
+                    />
+                  )}
                   <div className="flex flex-1 flex-col p-7 sm:p-8">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] uppercase tracking-[0.18em]">
                       <span className="text-plum">{breedLabels[article.breed]}</span>

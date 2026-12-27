@@ -230,6 +230,9 @@ storage — so the site can be shown with working accounts before a project exis
   writes to `.demo-media/` on disk (gitignored) and `/api/media/<bucket>/<path>` serves it back. The
   rest of the demo has no storage, so nothing is lost by restarting the stub, but the files stay until
   you delete the directory.
+- `.next-demo` keeps its ISR cache between `demo:build` runs, so a change to the seed (a guide cover,
+  a renamed cat) can stay invisible after a rebuild. `rm -rf .next-demo` before rebuilding when the
+  demo is showing old content.
 - `demo:build` leaves demo keys inside `.next`. Never deploy that build; `npm run build` (Vercel's
   own) has no Supabase keys and falls back to `src/data`, which is the correct production default.
 
