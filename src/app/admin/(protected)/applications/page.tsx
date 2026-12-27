@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { updateApplicationStatus } from "@/app/admin/actions";
+import { deleteApplication, updateApplicationStatus } from "@/app/admin/actions";
+import { DangerForm } from "@/components/admin/danger-form";
 import { StatusControl } from "@/components/admin/status-control";
 import { listApplications } from "@/lib/admin/data";
 
@@ -168,14 +169,23 @@ export default async function AdminApplicationsPage({
                   </div>
                 </dl>
 
-                <StatusControl
-                  action={updateApplicationStatus}
-                  id={application.id}
-                  field="status"
-                  current={application.status}
-                  options={STATUS_OPTIONS}
-                  legend="Set status"
-                />
+                <div className="grid gap-4">
+                  <StatusControl
+                    action={updateApplicationStatus}
+                    id={application.id}
+                    field="status"
+                    current={application.status}
+                    options={STATUS_OPTIONS}
+                    legend="Set status"
+                  />
+                  <DangerForm
+                    action={deleteApplication}
+                    id={application.id}
+                    label="Delete application"
+                    message="Delete this application permanently?"
+                    variant="quiet"
+                  />
+                </div>
               </div>
 
               {application.message ? (

@@ -8,6 +8,7 @@ import {
   publishedReviews as mockReviews,
   type Article,
   type Cat,
+  type Contract,
   type Kitten,
   type Litter,
   type Review,
@@ -18,6 +19,7 @@ import {
   fetchCareGuides,
   fetchCats,
   fetchLitters,
+  fetchPublishedContract,
   fetchPublishedReviews,
 } from "@/lib/supabase/queries";
 
@@ -75,6 +77,14 @@ export const getArticle = cache(async (slug: string): Promise<Article | undefine
   const articles = await getArticles();
   return articles.find((article) => article.slug === slug);
 });
+
+/**
+ * Null until staff publish the contract. There is deliberately no local
+ * fallback: a draft must never reach a visitor.
+ */
+export const getPublishedContract = cache(async (): Promise<Contract | null> =>
+  fetchPublishedContract(),
+);
 
 export const getAvailableKittenCount = cache(async (): Promise<number> => {
   const litters = await getNurseryLitters();

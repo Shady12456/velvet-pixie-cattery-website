@@ -69,7 +69,7 @@ const clauses = [
   },
   {
     title: "12. Venue and governing law",
-    body: `The contract is governed by the law of the State of ${siteConfig.location.region}, in the county where the cattery is registered. Both parties sign before the cat leaves ${siteConfig.location.city}.`,
+    body: `The contract is governed by the law of the State of ${siteConfig.location.region}, in the county where the cattery is registered. Both parties sign before the cat leaves ${siteConfig.location.region}.`,
   },
 ];
 
@@ -108,7 +108,7 @@ export default function BreedingRightsPage() {
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Signed in</dt>
               <dd className="text-ivory">
-                {siteConfig.location.city}, {siteConfig.location.regionCode}
+                {siteConfig.location.region}
               </dd>
             </div>
           </dl>
@@ -212,7 +212,7 @@ export default function BreedingRightsPage() {
                   "Send the application and tick the breeding-rights box. Tell us your registration and your vet.",
                   "We talk once, on a call, about the line, the testing schedule and the paperwork you would sign.",
                   "You receive the full contract to read before any money moves — no deposit without the document.",
-                  `The cat is screened again, then collected or flown in-cabin from ${siteConfig.location.city}.`,
+                  `The cat is screened again, then collected or flown in-cabin from ${siteConfig.location.region}.`,
                   "You send the first litter registration and the echo report. We keep the record straight.",
                 ].map((step, index) => (
                   <li key={step} className="flex gap-4">

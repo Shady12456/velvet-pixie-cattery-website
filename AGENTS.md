@@ -98,16 +98,20 @@ phase.
 - `supabase/schema.sql` (tables, RLS, buckets, triggers) and `supabase/README.md` (setup, staff row,
   RLS table). No seed data is committed; `supabase/seed.sql` is gitignored for local use only.
 - `src/lib/forms|email|validation|rate-limit|applications|formspree.ts` hold the delivery pipeline.
-- Location is real now: `siteConfig.location` = West Orange, New Jersey, surfaced in the footer,
-  `/contact`, the breeding-rights venue and the JSON-LD `PostalAddress`.
+- Location is New Jersey, and nothing more specific is claimed: `siteConfig.location` carries
+  `region: "New Jersey"` / `regionCode: "NJ"` with no township, surfaced in the footer, `/contact`,
+  the breeding-rights venue, the contract and the JSON-LD `PostalAddress`.
 - **One social account.** `siteConfig.socials` holds TikTok only. Facebook and Instagram entries were
   removed, so the footer buttons, `sameAs` arrays and the FAQ scam warnings all agree: any profile
   on another platform using the cattery name is an impostor. WhatsApp is mentioned in copy (existing
   adopters only) but has no link because no number is published — do not invent one.
-- **The six parent cats are real records with no invented facts.** `src/data/cats.ts` carries the
-  supplied photos (`public/images/cats/`, watermarked with the cattery brand) and only the birth
-  details the owner gave. Registered names, pedigrees and screening results are intentionally blank:
-  `Pedigree` and `HealthRecord` render an "on request" state, and `ParentCard` / the cat detail page
+- **The six parent cats keep their original roster records.** `src/data/cats.ts` carries the
+  supplied photos (`public/images/cats/`, each watermarked with the cattery domain) and the roster
+  names, pedigrees and screening entries that were there before the generic "Devon king / queen"
+  pass. The owner's photo set is one Devon sire, one Devon dam and two Sphynx sires, so the restored
+  second Devon king (Merrick, `obsidian-meridian`) was realigned to Sphynx to match his photos —
+  check the breed on that record if you touch it. Those entries are still staging data until the
+  owner confirms them — the same warning as above applies, and `ParentCard` / the cat detail page
   hide date and colour rows they have no value for. Never fill those in with guesses.
 - Birth dates may be partial (`YYYY` or `YYYY-MM`). Use `formatBirth()` for display; `formatDate()`
   stays strict ISO. `ageFrom()` returns `""` for a year-only birth rather than guessing a month.
@@ -182,6 +186,27 @@ phase.
 - Verification gotcha: `pkill -f "next start"` does not stop the server (the process is
   `next-server`). Use `for pid in $(pgrep -f next-server); do kill -9 $pid; done`, or you will audit
   a stale prerender and conclude your fix did nothing.
+
+### The adoption contract (Phase 8)
+
+- One row in `public.contracts`, slug `adoption-contract`. RLS lets anon read it **only** while
+  `status = 'published'`; staff read and write everything.
+- `getPublishedContract()` in `src/lib/cms.ts` has no local fallback — it returns `null` unless a
+  published row exists. That `null` drives three things at once: `/contract` calls `notFound()`, the
+  footer link is not rendered, and the sitemap drops the `/contract` entry (`publishedOnly` on the
+  route definition in `src/lib/site.ts`).
+- `/contract` is `force-dynamic` on purpose. With ISR, a build taken while the contract was hidden
+  cached a 404 that survived publishing until the window expired.
+- `/admin/contract` edits the body (`contracts.content_mdx`, the same markdown subset as care
+  guides), the version, the standfirst and an optional PDF, and a separate status control publishes
+  or hides it. **Saving an edit never changes visibility**, so a half-finished clause cannot go live.
+  Publishing with no row yet inserts `src/data/contract.ts` verbatim.
+- `src/data/contract.ts` is a template: New Jersey governing law, 72-hour exam, the same 24-month
+  breed-relevant guarantee as `/process`, spay/neuter at six months, no declaw, return-to-breeder,
+  no cargo. Brackets mark fields filled in at signing. It is not legal advice — the admin page says
+  so, and the breeder should have it read before publishing.
+- The page reuses `<ArticleBody sections={…} numbered={false} />`; clause numbers live in the
+  headings (`## 4. Health guarantee`) so the text can cross-reference them.
 
 ### Demo mode (no Supabase project required)
 

@@ -12,7 +12,7 @@ import { siteConfig } from "@/lib/site";
 export const metadata: Metadata = createMetadata({
   title: "Contact",
   description:
-    "Write to Velvet Pixie Cattery in West Orange, New Jersey. Applications, health records and general enquiries each have their own address, and every message is answered by a person.",
+    "Write to Velvet Pixie Cattery in New Jersey. Applications, health records and general enquiries each have their own address, and every message is answered by a person.",
   path: "/contact",
 });
 
@@ -130,7 +130,7 @@ export default async function ContactPage() {
               <h2 className="text-[1.15rem] text-espresso">{siteConfig.location.display}</h2>
               <p className="mt-4 text-[0.9375rem] leading-relaxed text-espresso-soft">
                 The cattery is a private family home, so visits are by appointment once an
-                application is in. Pickup happens in {siteConfig.location.city}; when travel is
+                application is in. Pickup happens in {siteConfig.location.region}; when travel is
                 needed it is an in-cabin flight nanny, never cargo.
               </p>
               <p className="mt-4 border-t border-stone pt-4 text-[0.875rem] leading-relaxed text-espresso-muted">

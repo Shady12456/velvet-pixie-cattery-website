@@ -1,15 +1,17 @@
 import { cache } from "react";
 
-import type { Article, Cat, Litter, Review } from "@/data";
+import type { Article, Cat, Contract, Litter, Review } from "@/data";
 
 import { getSupabase } from "./client";
 import {
   mapCareGuide,
   mapCat,
+  mapContract,
   mapLitter,
   mapReview,
   type CareGuideRow,
   type CatRow,
+  type ContractRow,
   type KittenRow,
   type LitterRow,
   type ReviewRow,
@@ -108,4 +110,24 @@ export const fetchCareGuides = cache(async (): Promise<Article[] | null> => {
   return (data as CareGuideRow[])
     .map(mapCareGuide)
     .filter((article) => article.sections.length > 0);
+});
+
+/** The adoption contract is public only once staff publish it. */
+export const fetchPublishedContract = cache(async (): Promise<Contract | null> => {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("contracts")
+    .select("*")
+    .eq("slug", "adoption-contract")
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error || !data) {
+    if (error) warn("contract", error);
+    return null;
+  }
+
+  return mapContract(data as ContractRow);
 });

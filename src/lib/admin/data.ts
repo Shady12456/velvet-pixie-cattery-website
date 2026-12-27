@@ -106,6 +106,19 @@ export type AdminGuide = {
   published_at: string | null;
 };
 
+export type AdminContract = {
+  id: string;
+  slug: string;
+  title: string;
+  version: string | null;
+  summary: string | null;
+  content_mdx: string;
+  pdf_url: string | null;
+  status: string;
+  published_at: string | null;
+  updated_at: string | null;
+};
+
 export type DashboardSummary = {
   applications: { pending: number; approved: number; waitlisted: number; declined: number };
   kittensAvailable: number;
@@ -324,4 +337,21 @@ export function photoUrls(value: unknown): string[] {
       return null;
     })
     .filter((url): url is string => Boolean(url));
+}
+
+export async function getContract(): Promise<AdminContract | null> {
+  const supabase = await client();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("contracts")
+    .select("*")
+    .eq("slug", "adoption-contract")
+    .maybeSingle();
+
+  if (error) {
+    console.error("[admin] getContract", error.message);
+    return null;
+  }
+  return (data as AdminContract | null) ?? null;
 }

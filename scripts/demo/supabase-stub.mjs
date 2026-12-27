@@ -218,7 +218,7 @@ function reviewRows() {
   seeded.push({
     id: uuidFrom("review-demo-pending"),
     client_name: "Demo submission (pending)",
-    location: "West Orange, NJ",
+    location: "New Jersey",
     kitten_name: "Demo",
     breed: "devon-rex",
     litter_id: null,
@@ -366,6 +366,9 @@ const db = {
   reviews: reviewRows(),
   care_guides: guideRows(),
   applications: applicationRows(),
+  // Empty on purpose: the desk shows the local draft until staff save it, which
+  // is the same behaviour as a fresh Supabase project.
+  contracts: [],
 };
 
 const storage = new Map(); // "bucket/path" -> { body, type }

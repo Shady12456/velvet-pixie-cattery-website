@@ -217,7 +217,7 @@ const topicLabels: Record<string, string> = {
 };
 
 const deliveryLabels: Record<string, string> = {
-  pickup: `Pickup in ${siteConfig.location.city}`,
+  pickup: `Pickup in ${siteConfig.location.region}`,
   "flight-nanny": "Flight nanny (in-cabin)",
   unsure: "Not decided yet",
 };

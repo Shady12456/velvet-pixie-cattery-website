@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getArticles, getCats } from "@/lib/cms";
+import { getArticles, getCats, getPublishedContract } from "@/lib/cms";
 import { absoluteUrl } from "@/lib/seo";
 import { routes, type RouteDefinition } from "@/lib/site";
 
@@ -8,7 +8,11 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  const [cats, articles] = await Promise.all([getCats(), getArticles()]);
+  const [cats, articles, contract] = await Promise.all([
+    getCats(),
+    getArticles(),
+    getPublishedContract(),
+  ]);
 
   const detailRoutes: RouteDefinition[] = [
     ...cats.map((cat) => ({
@@ -25,7 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...routes, ...detailRoutes].map((route) => ({
+  const listed = routes.filter((route) => !route.publishedOnly || Boolean(contract));
+
+  return [...listed, ...detailRoutes].map((route) => ({
     url: absoluteUrl(route.path),
     lastModified,
     changeFrequency: route.changeFrequency,

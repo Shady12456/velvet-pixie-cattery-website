@@ -1205,3 +1205,91 @@ repo is now ready for that:
   sitemap and POSTs every URL to `https://api.indexnow.org/indexnow`; `--dry-run` prints the list.
   Verified against a local stub: 21 URLs, correct `host`, `key` and `keyLocation`.
 - `DEPLOYMENT.md` §6 has the four manual steps (add site, paste token, submit sitemap, run IndexNow).
+
+# Phase 8 — Restored roster, New Jersey only, and the adoption contract
+
+## 1. What the breeder asked for
+
+- Undo the generic "Devon king / queen / Sphynx queen 1" records: the **photos** were the only thing
+  meant to change, so the original parent names and details go back.
+- Photos carry a watermark of the site's main domain.
+- Staff can edit **and delete** posts from the desk.
+- "West Orange" is gone; the cattery is in **New Jersey**, and the location copy, policies and
+  contract say so.
+- Finish the contract form and put it on the site, hidden until the breeder publishes it.
+
+## 2. Roster restored, photos untouched
+
+`src/data/cats.ts` and `src/data/litters.ts` were restored from the pre-change commit (`d60f064`), so
+the six parents carry their roster names, pedigrees, screening entries and birth details again. The
+photo slots keep the replaced images in `public/images/cats/`, and each of those files is watermarked
+with `velvetpixiecattery.com` (diagonal tile plus a corner line) — checked by opening the files, not
+assumed. Uploads made through the desk are watermarked in the browser by `src/lib/watermark.ts`, so
+new photos get the same mark.
+
+One record needed adapting. The restored roster held **two Devon kings**, but the breeder's photo set
+has one Devon sire, one Devon dam and **two Sphynx sires**, so the second Devon king (Merrick) sat on a
+Sphynx photo slot. His record now reads as the second Sphynx king: breed, colour (black and white, as
+the photographs show), coat trait, pedigree breed labels and summary were aligned to the photos; his
+name, birth date, title, health entries and call name are untouched. Every supplied photo is now
+attached to a cat of the right breed. The archived litter from Merrick and Goldie stays a Devon-dam
+cross, which is a real pairing — the litter label is the one place the two breeds meet.
+
+These records are still staging data: invented names, dates and test results until the owner confirms
+them. The warning in `AGENTS.md` still applies in full.
+
+## 3. New Jersey, and only New Jersey
+
+`siteConfig.location` now carries `region: "New Jersey"` and `regionCode: "NJ"` with no township, and
+`display`/`pickupNote` read from it. Every surface that mentioned a township was swept: the footer,
+`/contact`, `/process`, `/breeding-rights`, the JSON-LD `PostalAddress`, the email templates and the
+contract. `grep -rn "West Orange"` over the repo now returns only this document's history.
+
+## 4. The desk edits and deletes
+
+Cats, litters, reviews and care guides already had delete controls. Applications gained one
+(`deleteApplication`), so the inbox can be cleared without the Supabase table editor. Every delete is
+a `DangerForm`: a confirmation dialog, a server action that re-checks `staffContext()`, then a
+`revalidatePath` for the desk page it came from.
+
+## 5. The adoption contract
+
+**Data.** One row in `public.contracts` (`slug = 'adoption-contract'`). RLS: anon reads it only while
+`status = 'published'`; staff read and write everything. `src/data/contract.ts` holds the template
+that the desk starts from — twelve clauses, New Jersey governing law, the same 72-hour examination and
+24-month breed-relevant guarantee that `/process` states, spay/neuter at six months, no declaw,
+return-to-breeder, no cargo. Brackets mark the fields filled in at signing.
+
+**Hidden by default.** `getPublishedContract()` has no local fallback, so an unconfigured build or a
+draft row returns `null`. That single `null` hides the page (`notFound()`), the footer link and the
+sitemap entry (`publishedOnly` on the route in `src/lib/site.ts`). Nothing is indexed until the
+breeder publishes.
+
+**The desk.** `/admin/contract` edits the body (the same markdown subset as care guides), version,
+standfirst and an optional PDF through the existing uploader, and a separate status control publishes
+or hides it. Saving never changes visibility, so an unfinished clause cannot go live. Publishing with
+no row yet inserts the template verbatim. The page carries a plain warning that the template is not
+legal advice and should be read by an attorney first.
+
+**The page.** `/contract` is `force-dynamic`: an ISR build taken while the contract was hidden cached
+a 404 that outlived publishing. It reuses `<ArticleBody sections={…} numbered={false} />` with clause
+numbers in the headings, adds a sticky clause list, a print button, and a PDF download when one has
+been uploaded.
+
+## 6. Verification
+
+- `npm run typecheck`, `npm run lint` and `npm run build` clean.
+- Production build with no Supabase keys: `/contract` → 404, no footer link, no sitemap entry,
+  `/` → 200, parent pages render the restored names.
+- Demo build against the stub: signed in as the breeder, `/admin/contract` prefilled the draft,
+  "Visible to adopters" published it (page 200, footer link present, sitemap entry present),
+  "Hidden" took all three away, saving a version edit kept `status = 'draft'`, and
+  "Delete application" removed a row from the stub.
+- `npm run audit:site` and `npm run audit:lighthouse` re-run after the changes.
+
+## 7. Still needed from the breeder
+
+1. **An attorney's read of the contract**, then the bracketed fields replaced with real terms.
+2. The TICA/CFA registration numbers (`siteConfig.registrations`), still `[PLACEHOLDER]`.
+3. Confirmation of the restored parent records — names, dates, screening results — before any of it
+   is treated as fact.

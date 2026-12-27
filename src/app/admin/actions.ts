@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { contractDraft } from "@/data";
 import { getViewer } from "@/lib/auth/session";
 import {
   CAT_MEDIA_BUCKET,
@@ -14,6 +15,7 @@ import {
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
   catSchema,
+  contractSchema,
   guideSchema,
   kittenSchema,
   litterSchema,
@@ -155,6 +157,24 @@ export async function updateApplicationStatus(
   revalidatePath("/admin/applications");
   revalidatePath("/admin");
   return { ok: true, message: `Marked ${status}.` };
+}
+
+export async function deleteApplication(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const gate = await staffContext();
+  if (!gate.ok) return gate.state;
+
+  const { error } = await gate.context.supabase
+    .from("applications")
+    .delete()
+    .eq("id", fd(formData, "id"));
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin/applications");
+  revalidatePath("/admin");
+  return { ok: true, message: "Application deleted." };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -590,4 +610,127 @@ export async function deleteGuide(_prev: ActionState, formData: FormData): Promi
   revalidatePath("/admin/guides");
   revalidatePath("/care-guides");
   return { ok: true, message: "Guide removed." };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Adoption contract                                                          */
+/* -------------------------------------------------------------------------- */
+
+const CONTRACT_SLUG = "adoption-contract";
+
+function revalidateContract() {
+  revalidatePath("/admin/contract");
+  revalidatePath("/contract");
+  // The footer link only exists while the contract is published, and the footer
+  // sits in the root layout, so every page has to be refreshed with it.
+  revalidatePath("/", "layout");
+}
+
+export async function saveContract(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const gate = await staffContext();
+  if (!gate.ok) return gate.state;
+  const { supabase } = gate.context;
+
+  const parsed = contractSchema.safeParse({
+    title: fd(formData, "title"),
+    version: fd(formData, "version"),
+    summary: fd(formData, "summary"),
+    content: fd(formData, "content"),
+    pdfUrl: fd(formData, "pdfUrl"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: "Check the highlighted fields.", errors: fieldErrors(parsed.error) };
+  }
+
+  const contract = parsed.data;
+  if (contract.pdfUrl && !isOwnStorageUrl(contract.pdfUrl, HEALTH_PDF_BUCKET)) {
+    return { ok: false, errors: { pdfUrl: "Upload the PDF through this form." } };
+  }
+
+  const payload = {
+    slug: CONTRACT_SLUG,
+    title: contract.title,
+    version: nullable(contract.version),
+    summary: nullable(contract.summary),
+    content_mdx: contract.content,
+    pdf_url: nullable(contract.pdfUrl),
+  };
+
+  const { data: existing, error: lookupError } = await supabase
+    .from("contracts")
+    .select("id")
+    .eq("slug", CONTRACT_SLUG)
+    .maybeSingle();
+
+  if (lookupError) return { ok: false, message: lookupError.message };
+
+  const { error } = existing
+    ? await supabase
+        .from("contracts")
+        .update(payload)
+        .eq("id", (existing as { id: string }).id)
+    : await supabase.from("contracts").insert({ ...payload, status: "draft" });
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidateContract();
+  redirect("/admin/contract");
+}
+
+export async function setContractVisibility(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const gate = await staffContext();
+  if (!gate.ok) return gate.state;
+  const { supabase } = gate.context;
+
+  const publish = fd(formData, "status") === "published";
+  const publishedAt = publish ? new Date().toISOString() : null;
+
+  const { data: existing, error: lookupError } = await supabase
+    .from("contracts")
+    .select("id, status, published_at")
+    .eq("slug", CONTRACT_SLUG)
+    .maybeSingle();
+
+  if (lookupError) return { ok: false, message: lookupError.message };
+
+  const row = existing as { id: string; status: string; published_at: string | null } | null;
+
+  if (!row) {
+    if (!publish) return { ok: true, message: "The contract is already hidden." };
+
+    const { error } = await supabase.from("contracts").insert({
+      slug: CONTRACT_SLUG,
+      title: contractDraft.title,
+      version: contractDraft.version,
+      summary: contractDraft.summary,
+      content_mdx: contractDraft.body,
+      pdf_url: null,
+      status: "published",
+      published_at: publishedAt,
+    });
+    if (error) return { ok: false, message: error.message };
+
+    revalidateContract();
+    return { ok: true, message: "The draft contract is live to adopters." };
+  }
+
+  const { error } = await supabase
+    .from("contracts")
+    .update({
+      status: publish ? "published" : "draft",
+      published_at: publish ? (row.published_at ?? publishedAt) : null,
+    })
+    .eq("id", row.id);
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidateContract();
+  return {
+    ok: true,
+    message: publish ? "The contract is live to adopters." : "The contract is hidden again.",
+  };
 }

@@ -6,6 +6,7 @@ import type { BreedSlug, Cat, Kitten, Litter, Review } from "./types";
 
 export * from "./types";
 export { articles, plannedGuides } from "./care-guides";
+export { contractDraft } from "./contract";
 export { cats } from "./cats";
 export { litters } from "./litters";
 export { reviews } from "./reviews";

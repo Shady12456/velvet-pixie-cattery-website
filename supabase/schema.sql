@@ -291,7 +291,37 @@ create policy "staff manage care guides" on public.care_guides
   with check (public.is_staff());
 
 -- ---------------------------------------------------------------------------
--- 8. updated_at trigger
+-- 8. Adoption contract
+-- ---------------------------------------------------------------------------
+-- One row, slug = 'adoption-contract'. A draft is invisible to anon, and the
+-- public page, the footer link and the sitemap entry all appear together only
+-- once status is 'published'.
+create table if not exists public.contracts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  version text,
+  summary text,
+  content_mdx text not null,
+  pdf_url text,
+  status text not null check (status in ('draft', 'published')) default 'draft',
+  published_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.contracts enable row level security;
+
+create policy "published contracts are public" on public.contracts
+  for select to anon, authenticated
+  using (status = 'published');
+
+create policy "staff manage contracts" on public.contracts
+  for all to authenticated
+  using (public.is_staff())
+  with check (public.is_staff());
+
+-- ---------------------------------------------------------------------------
+-- 9. updated_at triggers
 -- ---------------------------------------------------------------------------
 create or replace function public.touch_updated_at()
 returns trigger
@@ -308,8 +338,13 @@ create trigger care_guides_touch_updated_at
   before update on public.care_guides
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists contracts_touch_updated_at on public.contracts;
+create trigger contracts_touch_updated_at
+  before update on public.contracts
+  for each row execute function public.touch_updated_at();
+
 -- ---------------------------------------------------------------------------
--- 9. Storage
+-- 10. Storage
 -- ---------------------------------------------------------------------------
 -- cat-media  : kitten and parent photography, public read, staff write.
 -- health-pdfs: screening reports handed to adopters, public read, staff write.

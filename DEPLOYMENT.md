@@ -26,7 +26,7 @@ Vercel.
 
 ## 1. Supabase
 
-1. Create a project (pick the region closest to West Orange, New Jersey — `us-east-1`).
+1. Create a project (pick the region closest to New Jersey — `us-east-1`).
 2. **SQL editor → paste and run `supabase/schema.sql`.** Then run
    `supabase/migrations/0002-accounts-and-review-media.sql` if your project predates it (running it
    twice is safe; every statement is idempotent).
@@ -39,8 +39,8 @@ Vercel.
    select id, public from storage.buckets order by 1;
    ```
 
-   Expect the tables `applications`, `care_guides`, `cats`, `kittens`, `litters`, `reviews`, `staff`
-   and the buckets `cat-media`, `health-pdfs`, `review-media`.
+   Expect the tables `applications`, `care_guides`, `cats`, `contracts`, `kittens`, `litters`,
+   `reviews`, `staff` and the buckets `cat-media`, `health-pdfs`, `review-media`.
 
 4. **Create the breeder's account:** Authentication → Users → *Add user*, with
    `adoptions@velvetpixiecattery.com`, and let Supabase send the invite.
@@ -220,6 +220,8 @@ redirects it — a second property on a redirecting host splits the index.
 | Task | How |
 | --- | --- |
 | Add a cat, litter, kitten, review or care guide | `/admin` — the public pages revalidate on write |
+| Delete a record | `/admin` — every list has its own delete control; applications included |
+| Edit or publish the adoption contract | `/admin/contract` — save, then flip visibility; the footer link and sitemap follow |
 | Change copy that is not in the database | Edit the file in `src/`, push to `main` |
 | Re-check SEO after content changes | `BASE_URL=… npm run audit:site` |
 | Re-check performance | `BASE_URL=… npm run audit:lighthouse` |
@@ -242,6 +244,8 @@ redirects it — a second property on a redirecting host splits the index.
 | A fix "does nothing" locally | A stale `next start` is serving an older prerender | `for pid in $(pgrep -f next-server); do kill -9 $pid; done`, then `next build && next start` |
 | Lighthouse mobile LCP hovers at ~3 s | 200 KB of HTML plus three preloaded fonts on simulated slow 4G | Expected; unthrottled LCP is ~0.2 s. Do not chase it by dropping `swap` |
 | A `[PLACEHOLDER]` string appears on the site | A new field bypassed `publishedValue()` | Use `publishedValue()` or fill the real value |
+| `/contract` 404s after staff published it | The `contracts` row is still `draft`, or the deploy predates the table | Check `select slug, status from public.contracts`; re-publish from `/admin/contract` |
+| The contract page shows bracketed fields | The template was published before it was filled in | Edit it in `/admin/contract`; the brackets are meant to be replaced |
 
 ---
 

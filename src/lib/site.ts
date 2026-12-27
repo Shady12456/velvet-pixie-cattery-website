@@ -21,7 +21,7 @@ export const siteConfig = {
   locale: "en_US",
   tagline: "TICA & CFA registered Devon Rex and Sphynx, raised underfoot.",
   description:
-    "Velvet Pixie Cattery is a TICA & CFA registered Devon Rex and Sphynx cattery in West Orange, New Jersey. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
+    "Velvet Pixie Cattery is a TICA & CFA registered Devon Rex and Sphynx cattery in New Jersey. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
   keywords: [
     "Devon Rex breeder",
     "Sphynx breeder",
@@ -38,13 +38,12 @@ export const siteConfig = {
     cfa: "[PLACEHOLDER]",
   },
   location: {
-    city: "West Orange",
     region: "New Jersey",
     regionCode: "NJ",
     country: "United States",
     countryCode: "US",
-    display: "West Orange, New Jersey",
-    pickupNote: "Pickup is in West Orange, New Jersey. Travel is by in-cabin flight nanny only — never cargo.",
+    display: "New Jersey",
+    pickupNote: "Pickup is in New Jersey. Travel is by in-cabin flight nanny only — never cargo.",
   },
   emails: {
     adoptions: "adoptions@velvetpixiecattery.com",
@@ -144,6 +143,8 @@ export type RouteDefinition = {
   label: string;
   priority: number;
   changeFrequency: "daily" | "weekly" | "monthly" | "yearly";
+  /** Only listed in the sitemap while the record it points at is published. */
+  publishedOnly?: boolean;
 };
 
 export const routes: RouteDefinition[] = [
@@ -188,6 +189,13 @@ export const routes: RouteDefinition[] = [
   },
   { path: "/contact", label: "Contact", priority: 0.7, changeFrequency: "yearly" },
   { path: "/faq", label: "FAQ", priority: 0.7, changeFrequency: "monthly" },
+  {
+    path: "/contract",
+    label: "Adoption contract",
+    priority: 0.4,
+    changeFrequency: "yearly",
+    publishedOnly: true,
+  },
   { path: "/privacy", label: "Privacy Policy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terms", label: "Website Terms", priority: 0.3, changeFrequency: "yearly" },
 ];

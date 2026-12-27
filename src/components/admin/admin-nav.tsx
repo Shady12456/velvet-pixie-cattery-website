@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/admin/applications", label: "Applications" },
   { href: "/admin/cats", label: "Kings & Queens" },
   { href: "/admin/litters", label: "Litters & kittens" },
+  { href: "/admin/contract", label: "Contract" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/guides", label: "Care guides" },
 ];

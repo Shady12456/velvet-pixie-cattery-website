@@ -104,7 +104,6 @@ export function organizationJsonLd() {
     },
     address: {
       "@type": "PostalAddress",
-      addressLocality: siteConfig.location.city,
       ...(publishedValue(siteConfig.location.region)
         ? { addressRegion: publishedValue(siteConfig.location.region) }
         : {}),
@@ -171,8 +170,8 @@ export function websiteJsonLd() {
 /**
  * The cattery is a real place with a real address region, so the home page
  * carries a LocalBusiness node alongside the Organization. Answer engines use
- * it for "Devon Rex breeder near West Orange" style questions; nothing here invents a
- * street address or a phone number we do not have.
+ * it for "Devon Rex breeder in New Jersey" style questions; nothing here invents a street
+ * address, city or phone number we do not have.
  */
 export function localBusinessJsonLd() {
   const region = publishedValue(siteConfig.location.region);
@@ -192,12 +191,10 @@ export function localBusinessJsonLd() {
     currenciesAccepted: "USD",
     address: {
       "@type": "PostalAddress",
-      addressLocality: siteConfig.location.city,
       ...(region ? { addressRegion: region } : {}),
       addressCountry: siteConfig.location.countryCode,
     },
     areaServed: [
-      { "@type": "City", name: siteConfig.location.city },
       { "@type": "State", name: region ?? siteConfig.location.country },
       { "@type": "Country", name: siteConfig.location.country },
     ],

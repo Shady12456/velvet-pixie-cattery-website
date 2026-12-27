@@ -138,3 +138,20 @@ export type PlannedGuide = {
   summary: string;
   readTime: string;
 };
+
+/**
+ * The adoption contract. Only ever rendered when `status` is `published`; the
+ * local record in `src/data/contract.ts` is a draft, so an unconfigured build
+ * hides the page and the footer link entirely.
+ */
+export type Contract = {
+  slug: string;
+  title: string;
+  version: string;
+  summary: string;
+  sections: ArticleSection[];
+  pdfUrl: string | null;
+  status: "draft" | "published";
+  publishedAt: string | null;
+  updatedAt: string;
+};

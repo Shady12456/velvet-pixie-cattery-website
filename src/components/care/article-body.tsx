@@ -82,15 +82,24 @@ function Block({ block }: { block: ArticleBlock }) {
   }
 }
 
-export function ArticleBody({ sections }: { sections: { id: string; title: string; blocks: ArticleBlock[] }[] }) {
+export function ArticleBody({
+  sections,
+  numbered = true,
+}: {
+  sections: { id: string; title: string; blocks: ArticleBlock[] }[];
+  /** Contracts carry their own clause numbers in the heading. */
+  numbered?: boolean;
+}) {
   return (
     <div className="grid gap-12">
       {sections.map((section, index) => (
         <section key={section.id} id={section.id} className="scroll-mt-28">
           <div className="flex items-baseline gap-3 border-b border-stone pb-3">
-            <span className="font-display text-[0.9375rem] tracking-[0.2em] text-gold-ink">
-              {String(index + 1).padStart(2, "0")}
-            </span>
+            {numbered ? (
+              <span className="font-display text-[0.9375rem] tracking-[0.2em] text-gold-ink">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            ) : null}
             <h2 className="text-[clamp(1.35rem,2.4vw,1.85rem)] leading-tight text-espresso">
               {section.title}
             </h2>

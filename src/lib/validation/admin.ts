@@ -135,8 +135,17 @@ export const guideSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).max(9999).default(100),
 });
 
+export const contractSchema = z.object({
+  title: z.string().trim().min(6, "The contract needs a title.").max(160),
+  version: optional(40),
+  summary: optional(600),
+  content: z.string().trim().min(200, "Paste the contract body before saving.").max(40000),
+  pdfUrl: z.string().trim().max(600).optional().default(""),
+});
+
 export type CatInput = z.infer<typeof catSchema>;
 export type LitterInput = z.infer<typeof litterSchema>;
 export type KittenInput = z.infer<typeof kittenSchema>;
 export type ReviewInput = z.infer<typeof reviewSchema>;
 export type GuideInput = z.infer<typeof guideSchema>;
+export type ContractInput = z.infer<typeof contractSchema>;

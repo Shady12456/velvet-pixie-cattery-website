@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { Ornament } from "@/components/ui/ornament";
 import { SocialLinks } from "@/components/ui/social-links";
+import { getPublishedContract } from "@/lib/cms";
 import { footerNav, legalNav, siteConfig, siteDirectory } from "@/lib/site";
 
 const contactRows = [
@@ -11,7 +12,20 @@ const contactRows = [
   { label: "General & press", email: siteConfig.emails.hello },
 ];
 
-export function SiteFooter() {
+type FooterLink = { label: string; href: string };
+
+export async function SiteFooter() {
+  const contract = await getPublishedContract();
+  // The contract only exists for visitors once staff publish it, so the link is
+  // rendered from data rather than from the static directory.
+  const contractLinks: FooterLink[] = contract
+    ? [{ label: "Adoption contract", href: "/contract" }]
+    : [];
+  const groups: { title: string; links: readonly FooterLink[] }[] = footerNav.map((group) =>
+    group.title === "Adoption" ? { title: group.title, links: [...group.links, ...contractLinks] } : group,
+  );
+  const directory: FooterLink[] = [...siteDirectory, ...contractLinks];
+
   return (
     <footer className="relative overflow-hidden bg-aubergine text-ivory">
       <div
@@ -83,7 +97,7 @@ export function SiteFooter() {
           </div>
 
           <div className="grid gap-10 sm:grid-cols-3">
-            {footerNav.map((group) => (
+            {groups.map((group) => (
               <nav key={group.title} aria-label={group.title}>
                 <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.26em] text-champagne-light">
                   {group.title}
@@ -110,7 +124,7 @@ export function SiteFooter() {
             Every page on this site
           </h2>
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5">
-            {siteDirectory.map((link) => (
+            {directory.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}

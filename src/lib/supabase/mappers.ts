@@ -3,6 +3,7 @@ import type {
   ArticleSection,
   BreedSlug,
   Cat,
+  Contract,
   HealthTest,
   Kitten,
   Litter,
@@ -99,6 +100,19 @@ export type CareGuideRow = {
   author: string | null;
   vet_reviewed: boolean;
   takeaways_json: unknown;
+  published_at: string | null;
+  updated_at: string | null;
+};
+
+export type ContractRow = {
+  id: string;
+  slug: string;
+  title: string;
+  version: string | null;
+  summary: string | null;
+  content_mdx: string;
+  pdf_url: string | null;
+  status: string;
   published_at: string | null;
   updated_at: string | null;
 };
@@ -332,5 +346,19 @@ export function mapCareGuide(row: CareGuideRow): Article {
     takeaways: takeaways.length ? takeaways : takeawaysFromSections(sections),
     sections,
     coverImage: row.cover_image_url,
+  };
+}
+
+export function mapContract(row: ContractRow): Contract {
+  return {
+    slug: row.slug,
+    title: row.title,
+    version: row.version ?? "",
+    summary: row.summary ?? "",
+    sections: parseMarkdownSections(row.content_mdx),
+    pdfUrl: row.pdf_url,
+    status: row.status === "published" ? "published" : "draft",
+    publishedAt: row.published_at,
+    updatedAt: row.updated_at ?? "",
   };
 }

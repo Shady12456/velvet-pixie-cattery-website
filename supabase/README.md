@@ -15,7 +15,7 @@ supabase link --project-ref <ref>
 supabase db execute --file supabase/schema.sql
 ```
 
-It creates: `staff`, `cats`, `litters`, `kittens`, `applications`, `reviews`, `care_guides`, the
+It creates: `staff`, `cats`, `litters`, `kittens`, `applications`, `reviews`, `care_guides`, `contracts`, the
 `is_staff()` helper, all RLS policies, both storage buckets and the `updated_at` trigger.
 
 ## 3. Grant yourself admin
@@ -49,6 +49,7 @@ gitignored.
 | `kittens`      | read                        | full, if `is_staff()`   |
 | `reviews`      | read published, insert own  | full, if `is_staff()`   |
 | `care_guides`  | read published              | full, if `is_staff()`   |
+| `contracts`    | read published only         | full, if `is_staff()`   |
 | `applications` | insert only                 | read/update if `is_staff()` |
 | `staff`        | none                        | read if `is_staff()`    |
 

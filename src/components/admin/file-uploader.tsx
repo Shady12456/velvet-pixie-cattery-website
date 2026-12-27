@@ -5,13 +5,18 @@ import { useState } from "react";
 import { uploadHealthPdf, uploadReviewMedia, uploadWatermarkedPhoto } from "@/lib/storage/upload";
 import { formatBytes } from "@/lib/watermark";
 
-type Kind = "pdf" | "video" | "cover";
+type Kind = "pdf" | "document" | "video" | "cover";
 
 const CONFIG: Record<Kind, { accept: string; label: string; hint: string }> = {
   pdf: {
     accept: "application/pdf",
     label: "Health record (PDF)",
     hint: "HCM scan, DNA panel or FeLV/FiV result, straight from the lab or cardiologist.",
+  },
+  document: {
+    accept: "application/pdf",
+    label: "Document (PDF)",
+    hint: "Upload the signed or printable PDF. Up to 60 MB.",
   },
   video: {
     accept: "video/*",
@@ -52,7 +57,7 @@ export function FileUploader({
 
     try {
       const result =
-        kind === "pdf"
+        kind === "pdf" || kind === "document"
           ? await uploadHealthPdf(file, folder)
           : kind === "video"
             ? await uploadReviewMedia(file, folder)
