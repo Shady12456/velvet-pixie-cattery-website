@@ -186,6 +186,10 @@ phase.
   `<meta name="msvalidate.01">` only when `BING_SITE_VERIFICATION` is set, and `npm run indexnow`
   submits the live sitemap to IndexNow. The key is the committed `public/<key>.txt`; rotate with
   `INDEXNOW_KEY` plus a matching file. Never hardcode a verification token in the repo.
+- The Word contract is generated, not hand-edited: `python3 scripts/make-contract-docx.py` reads the
+  clauses out of `src/data/contract.ts` and writes
+  `public/documents/velvet-pixie-adoption-contract-<version>.docx` (logo, signature rules, Schedule A).
+  Change the contract text first, then regenerate; needs `python-docx` and `Pillow`.
 - Two audit scripts, both worth running before any push that touches content or layout:
   `npm run audit:site` (needs a running server; checks titles, descriptions, canonicals, `og:image`,
   JSON-LD, alt text, placeholders, inbound internal links) and `npm run audit:lighthouse`
