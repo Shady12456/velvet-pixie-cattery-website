@@ -1,13 +1,8 @@
-#!/usr/bin/env python3
-"""Build the Word version of the adoption contract.
+"""Shared Word build helpers for the Velvet Pixie documents.
 
-The clauses come from `src/data/contract.ts`, the same draft the desk edits and
-the public `/contract` page renders, so the document cannot drift from the site.
-Run it after changing the contract text:
-
-    python3 scripts/make-contract-docx.py
-
-Writes `public/documents/velvet-pixie-adoption-contract-<version>.docx`.
+Brand colours, type, the logo plate, running header/footer and a small renderer
+for the draft markup held in `src/data/*.ts` (`## clause`, `- bullet`,
+`> callout`, `| table |`). See `scripts/make-documents.py`.
 """
 
 from __future__ import annotations
@@ -19,18 +14,18 @@ from pathlib import Path
 from PIL import Image
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "src/data/contract.ts"
 LOGO = ROOT / "public/brand/velvet-pixie-logo.png"
 OUT_DIR = ROOT / "public/documents"
 
 BRAND = "Velvet Pixie Cattery"
 DOMAIN = "velvetpixiecattery.com"
+ADOPTIONS_EMAIL = "adoptions@velvetpixiecattery.com"
 
 ESPRESSO = RGBColor(0x1E, 0x1B, 0x18)
 ESPRESSO_MUTED = RGBColor(0x5A, 0x53, 0x4B)
@@ -59,11 +54,12 @@ AFTER_PBDR = (
 AFTER_TCPR = ("w:noWrap", "w:tcMar", "w:textDirection", "w:tcFitText", "w:vAlign", "w:hideMark")
 
 
-def load_contract() -> dict[str, str]:
-    text = SOURCE.read_text(encoding="utf-8")
+def load_document_source(path: Path) -> dict[str, str]:
+    """Read a `{ title, version, summary, body }` draft out of a data module."""
+    text = path.read_text(encoding="utf-8")
     body = re.search(r"body:\s*`(.*)`", text, re.S)
     if body is None:
-        raise SystemExit("could not find the contract body in src/data/contract.ts")
+        raise SystemExit(f"could not find a document body in {path}")
 
     def field(name: str) -> str:
         match = re.search(rf'{name}:\s*"([^"]*)"', text)
@@ -72,15 +68,15 @@ def load_contract() -> dict[str, str]:
     return {
         "title": field("title"),
         "version": field("version"),
+        "subtitle": field("subtitle"),
         "summary": field("summary"),
         "body": body.group(1),
     }
 
 
-def logo_on_white() -> Path:
+def logo_on_white(width: int = 760) -> Path:
     """The logo ships on an ivory plate; a Word page is white, so flatten it."""
     image = Image.open(LOGO).convert("RGBA")
-    width = 760
     image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
     flat = Image.new("RGB", image.size, (255, 255, 255))
     flat.paste(image, (0, 0), image)
@@ -105,14 +101,15 @@ def style_run(run, *, font: str = BODY_FONT, size: float = 11, color: RGBColor =
 
 
 def add_text(paragraph, text: str, **kwargs):
-    """Render **bold** inside a line of contract text."""
+    """Render **bold** inside a line of document text."""
+    base_bold = kwargs.pop("bold", False)
     for chunk in re.split(r"(\*\*[^*]+\*\*)", text):
         if not chunk:
             continue
         if chunk.startswith("**") and chunk.endswith("**"):
             style_run(paragraph.add_run(chunk[2:-2]), bold=True, **kwargs)
         else:
-            style_run(paragraph.add_run(chunk), **kwargs)
+            style_run(paragraph.add_run(chunk), bold=base_bold, **kwargs)
 
 
 def rule(paragraph, color: str = "C6A77A", size: int = 6):
@@ -182,6 +179,66 @@ def page_field(paragraph, instruction: str):
     paragraph._p.append(field)
 
 
+def new_document() -> Document:
+    document = Document()
+    section = document.sections[0]
+    section.page_width = Inches(8.5)
+    section.page_height = Inches(11)
+    section.left_margin = Inches(1)
+    section.right_margin = Inches(1)
+    section.top_margin = Inches(0.9)
+    section.bottom_margin = Inches(0.9)
+
+    normal = document.styles["Normal"]
+    normal.font.name = BODY_FONT
+    normal.font.size = Pt(11)
+    normal.font.color.rgb = ESPRESSO
+    return document
+
+
+def title_page(document, title: str, version: str, summary: str, *, subtitle: str | None = None):
+    logo = document.add_paragraph()
+    logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    logo.paragraph_format.space_after = Pt(14)
+    logo.add_run().add_picture(str(logo_on_white()), width=Inches(2.0))
+
+    meta = document.add_paragraph()
+    meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    meta.paragraph_format.space_after = Pt(6)
+    style_run(meta.add_run(title), font=HEADING_FONT, size=28, color=PLUM_DEEP)
+    meta.add_run().add_break()
+    style_run(meta.add_run(subtitle or f"Version {version}"), size=9, color=GOLD_INK, spacing=2)
+    rule(meta, "C6A77A", 6)
+
+    if summary:
+        standfirst = document.add_paragraph()
+        standfirst.paragraph_format.space_before = Pt(12)
+        standfirst.paragraph_format.space_after = Pt(2)
+        style_run(standfirst.add_run(summary), size=10.5, color=ESPRESSO_MUTED, italic=True)
+
+
+def clause(document, text: str):
+    paragraph = document.add_paragraph()
+    paragraph.paragraph_format.space_before = Pt(13)
+    paragraph.paragraph_format.space_after = Pt(4)
+    paragraph.paragraph_format.keep_with_next = True
+    style_run(paragraph.add_run(text), font=HEADING_FONT, size=13, color=PLUM, bold=True)
+
+
+def body(document, text: str):
+    paragraph = document.add_paragraph()
+    paragraph.paragraph_format.space_after = Pt(8)
+    paragraph.paragraph_format.line_spacing = 1.15
+    add_text(paragraph, text)
+
+
+def bullet(document, text: str):
+    paragraph = document.add_paragraph(style="List Bullet")
+    paragraph.paragraph_format.space_after = Pt(3)
+    paragraph.paragraph_format.left_indent = Inches(0.32)
+    add_text(paragraph, text)
+
+
 def callout(document, text: str):
     table = document.add_table(rows=1, cols=1)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -194,32 +251,97 @@ def callout(document, text: str):
     add_text(paragraph, text, size=10.5, italic=True)
 
 
-def bullet(document, text: str):
-    paragraph = document.add_paragraph(style="List Bullet")
-    paragraph.paragraph_format.space_after = Pt(4)
-    paragraph.paragraph_format.left_indent = Inches(0.32)
-    add_text(paragraph, text)
+def pipe_table(document, rows: list[list[str]], widths: list[float], *,
+               header: bool = True, shaded_first_column: bool = False):
+    """Rows of already-split cells. Last column is right-aligned when numeric."""
+    table = document.add_table(rows=len(rows), cols=len(widths))
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    for row_index, row in enumerate(table.rows):
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        if all(not cell.strip() for cell in rows[row_index]):
+            table.rows[row_index].height = Inches(0.38)
+    for index, width in enumerate(widths):
+        table.columns[index].width = Inches(width)
+
+    money = [cell.strip().startswith(("[", "$")) for cell in rows[-1]]
+    for row_index, row in enumerate(rows):
+        for column, value in enumerate(row):
+            cell = table.cell(row_index, column)
+            cell.width = Inches(widths[column])
+            cell_padding(cell, 4)
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.space_after = Pt(0)
+            if money[column] and column == len(widths) - 1:
+                paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            cell_border(cell, "bottom", "E4DBCF", 4)
+            is_footer = row_index == len(rows) - 1 and len(rows) > 2 and money[column]
+            if is_footer:
+                cell_border(cell, "top", "5A534B", 6)
+            if header and row_index == 0:
+                add_text(paragraph, value, size=9, bold=True, spacing=0.4)
+                shade(cell, "F1EAE0")
+            elif is_footer:
+                add_text(paragraph, value, size=9.5, bold=True)
+            else:
+                bold = shaded_first_column and column == 0
+                add_text(paragraph, value, size=9.5, bold=bold)
+                if shaded_first_column and column == 0:
+                    shade(cell, "F1EAE0")
+    return table
 
 
-def body(document, text: str):
-    paragraph = document.add_paragraph()
-    paragraph.paragraph_format.space_after = Pt(8)
-    paragraph.paragraph_format.line_spacing = 1.15
-    add_text(paragraph, text)
+def render(document, body_text: str, *, signatories=("Breeder", "Adopter")):
+    """Render the draft markup: headings, bullets, callouts, pipe tables."""
+    lines = body_text.splitlines()
+    index = 0
+    while index < len(lines):
+        line = lines[index].strip()
+        if not line:
+            index += 1
+            continue
+        if line.startswith("## "):
+            clause(document, line[3:])
+        elif line.startswith("- Breeder:") and "_" in line:
+            signature_block(document, signatories)
+            index += 1
+            while index < len(lines) and re.match(r"- (Adopter|Buyer):", lines[index].strip()):
+                index += 1
+            continue
+        elif line.startswith("- "):
+            bullet(document, line[2:])
+        elif line.startswith(">"):
+            quoted = []
+            while index < len(lines) and lines[index].strip().startswith(">"):
+                quoted.append(lines[index].strip().lstrip(">").strip())
+                index += 1
+            callout(document, " ".join(quoted))
+            index -= 1
+        elif line.startswith("|"):
+            rows: list[list[str]] = []
+            while index < len(lines) and lines[index].strip().startswith("|"):
+                cells = [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
+                if not all(set(cell) <= set("-: ") and cell for cell in cells):
+                    rows.append(cells)
+                index += 1
+            pipe_table(document, rows, table_widths(rows))
+            index -= 1
+        else:
+            body(document, line)
+        index += 1
 
 
-def clause(document, text: str):
-    paragraph = document.add_paragraph()
-    paragraph.paragraph_format.space_before = Pt(16)
-    paragraph.paragraph_format.space_after = Pt(6)
-    paragraph.paragraph_format.keep_with_next = True
-    style_run(paragraph.add_run(text), font=HEADING_FONT, size=13, color=PLUM, bold=True)
+def table_widths(rows: list[list[str]]) -> list[float]:
+    columns = len(rows[0])
+    if columns == 2 and rows[0][-1].strip().lower() in {"amount", "fee", "total", "balance"}:
+        return [4.3, 2.2]
+    return [6.5 / columns] * columns
 
 
-def signatures(document):
+def signature_block(document, signatories=("Breeder", "Adopter")):
     table = document.add_table(rows=2, cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    for column, label in enumerate(("Breeder", "Adopter")):
+    for column, label in enumerate(signatories):
         cell = table.cell(0, column)
         paragraph = cell.paragraphs[0]
         paragraph.paragraph_format.space_before = Pt(20)
@@ -235,56 +357,13 @@ def signatures(document):
         style_run(cell.add_paragraph().add_run("Printed name and date"), size=8.5, color=ESPRESSO_MUTED)
 
 
-def schedule(document):
-    document.add_page_break()
-    heading = document.add_paragraph()
-    heading.paragraph_format.space_after = Pt(4)
-    style_run(heading.add_run("Schedule A"), font=HEADING_FONT, size=16, color=PLUM_DEEP, bold=True)
-    intro = document.add_paragraph()
-    intro.paragraph_format.space_after = Pt(14)
-    style_run(
-        intro.add_run(
-            "The health record that accompanies this contract. The breeder completes it before "
-            "pickup, and both parties keep a copy with the signed agreement."
-        ),
-        size=10, color=ESPRESSO_MUTED, italic=True,
-    )
-
-    rows = [
-        "Vaccinations (type and date)",
-        "Deworming (product and date)",
-        "FeLV / FIV test (date and result)",
-        "Cardiac ultrasound, sire (date and result)",
-        "Cardiac ultrasound, dam (date and result)",
-        "DNA panels (panel, date and result)",
-        "Microchip number",
-        "Spay / neuter confirmation (date)",
-        "Notes",
-    ]
-    table = document.add_table(rows=len(rows), cols=2)
-    table.style = "Table Grid"
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.columns[0].width = Inches(2.55)
-    table.columns[1].width = Inches(3.95)
-    for index, label in enumerate(rows):
-        table.rows[index].height = Inches(0.52)
-        left = table.cell(index, 0)
-        shade(left, "F1EAE0")
-        cell_padding(left, 7)
-        style_run(left.paragraphs[0].add_run(label), size=9.5, bold=True)
-        right = table.cell(index, 1)
-        cell_padding(right, 7)
-        style_run(right.paragraphs[0].add_run(" "), size=9.5)
-
-
-def running_furniture(document, version: str):
+def furniture(document, header_text: str):
     section = document.sections[0]
     section.different_first_page_header_footer = True
 
     header = section.header.paragraphs[0]
     header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    style_run(header.add_run(f"{BRAND} Adoption Contract · Version {version}"),
-              size=8, color=ESPRESSO_MUTED, spacing=0.6)
+    style_run(header.add_run(header_text), size=8, color=ESPRESSO_MUTED, spacing=0.6)
 
     for footer in (section.footer, section.first_page_footer):
         # A borderless table beats a right tab here: tab stops at the exact text
@@ -295,8 +374,7 @@ def running_furniture(document, version: str):
         table.columns[1].width = Inches(2.1)
         left, right = table.cell(0, 0).paragraphs[0], table.cell(0, 1).paragraphs[0]
         right.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        style_run(left.add_run(f"{BRAND} · {DOMAIN}"), size=8,
-                  color=ESPRESSO_MUTED, spacing=0.6)
+        style_run(left.add_run(f"{BRAND} · {DOMAIN}"), size=8, color=ESPRESSO_MUTED, spacing=0.6)
         style_run(right.add_run("Page "), size=8, color=ESPRESSO_MUTED)
         page_field(right, "PAGE")
         style_run(right.add_run(" of "), size=8, color=ESPRESSO_MUTED)
@@ -306,83 +384,13 @@ def running_furniture(document, version: str):
             no_borders(cell)
 
 
-def build(contract: dict[str, str]) -> Path:
-    document = Document()
-    section = document.sections[0]
-    section.page_width = Inches(8.5)
-    section.page_height = Inches(11)
-    section.left_margin = Inches(1)
-    section.right_margin = Inches(1)
-    section.top_margin = Inches(0.9)
-    section.bottom_margin = Inches(0.9)
-
-    normal = document.styles["Normal"]
-    normal.font.name = BODY_FONT
-    normal.font.size = Pt(11)
-    normal.font.color.rgb = ESPRESSO
-
-    logo = document.add_paragraph()
-    logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    logo.paragraph_format.space_after = Pt(14)
-    logo.add_run().add_picture(str(logo_on_white()), width=Inches(2.0))
-
-    meta = document.add_paragraph()
-    meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    meta.paragraph_format.space_after = Pt(6)
-    style_run(meta.add_run("Adoption Contract"), font=HEADING_FONT, size=28, color=PLUM_DEEP)
-    meta.add_run().add_break()
-    style_run(meta.add_run(f"Version {contract['version']}"), size=9, color=GOLD_INK, spacing=2)
-    rule(meta, "C6A77A", 6)
-
-    standfirst = document.add_paragraph()
-    standfirst.paragraph_format.space_before = Pt(12)
-    standfirst.paragraph_format.space_after = Pt(2)
-    style_run(standfirst.add_run(contract["summary"]), size=10.5, color=ESPRESSO_MUTED, italic=True)
-
-    lines = contract["body"].splitlines()
-    index = 0
-    while index < len(lines):
-        line = lines[index].strip()
-        if not line:
-            index += 1
-            continue
-        if line.startswith("## "):
-            clause(document, line[3:])
-        elif line.startswith("- Breeder:") and "_" in line:
-            # The draft marks the signature block with underscores; the Word
-            # version uses ruled lines instead, so swap them in here.
-            signatures(document)
-            index += 1
-            while index < len(lines) and lines[index].strip().startswith("- Adopter:"):
-                index += 1
-            continue
-        elif line.startswith("- "):
-            bullet(document, line[2:])
-        elif line.startswith(">"):
-            quoted = []
-            while index < len(lines) and lines[index].strip().startswith(">"):
-                quoted.append(lines[index].strip().lstrip(">").strip())
-                index += 1
-            callout(document, " ".join(quoted))
-            index -= 1
-        else:
-            body(document, line)
-        index += 1
-
-    schedule(document)
-    running_furniture(document, contract["version"])
-
-    document.core_properties.title = contract["title"]
+def save(document, filename: str, *, title: str, version: str, subject: str) -> Path:
+    document.core_properties.title = title
     document.core_properties.author = BRAND
-    document.core_properties.subject = f"Version {contract['version']}"
+    document.core_properties.subject = subject
     document.core_properties.comments = f"{BRAND} · {DOMAIN}"
-    document.core_properties.keywords = "adoption contract, Devon Rex, Sphynx, New Jersey"
-
+    document.core_properties.keywords = "Devon Rex, Sphynx, New Jersey, Velvet Pixie Cattery"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    target = OUT_DIR / f"velvet-pixie-adoption-contract-v{contract['version']}.docx"
+    target = OUT_DIR / filename
     document.save(target)
     return target
-
-
-if __name__ == "__main__":
-    print(build(load_contract()))
