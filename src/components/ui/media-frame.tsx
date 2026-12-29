@@ -1,4 +1,13 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
+
+type MediaFrameImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  sizes?: string;
+};
 
 type MediaFrameProps = {
   label: string;
@@ -6,6 +15,8 @@ type MediaFrameProps = {
   aspect?: "portrait" | "square" | "landscape" | "tall";
   tone?: "plum" | "champagne" | "stone";
   showNote?: boolean;
+  /** Real photography replaces the placeholder plate when supplied. */
+  image?: MediaFrameImage;
   className?: string;
 };
 
@@ -23,8 +34,9 @@ const tones = {
 } as const;
 
 /**
- * Stands in for photography until Phase 2 delivers the real image library.
- * Deliberately styled as an editorial plate rather than a broken image box.
+ * Editorial plate for a photograph slot. Without `image` it stands in for
+ * missing photography rather than showing a broken image box; with `image` it
+ * renders the real photo at its own aspect ratio.
  */
 export function MediaFrame({
   label,
@@ -32,8 +44,31 @@ export function MediaFrame({
   aspect = "portrait",
   tone = "plum",
   showNote = true,
+  image,
   className = "",
 }: MediaFrameProps) {
+  if (image) {
+    return (
+      <figure className={`group ${className}`}>
+        <div className="overflow-hidden border border-stone bg-alabaster">
+          <Image
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes={image.sizes}
+            className="h-auto w-full"
+          />
+        </div>
+        {caption ? (
+          <figcaption className="mt-4 text-sm leading-relaxed text-espresso-muted">
+            {caption}
+          </figcaption>
+        ) : null}
+      </figure>
+    );
+  }
+
   return (
     <figure className={`group ${className}`}>
       <div

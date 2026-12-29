@@ -14,12 +14,17 @@ export function CatteryIntro() {
                 A registered cattery that behaves like a <em className="italic text-plum">home</em>.
               </>
             }
-            lead="We are deliberately small. One litter at a time, raised in the middle of family life, so every kitten leaves us already used to people, noise and being handled."
+            lead="We are deliberately small, and we run the cattery as a family. There is always someone home with the cats, so one litter at a time gets the hours it needs and every kitten leaves us already used to people, noise and being handled."
           />
           <div className="mt-8 space-y-4 border-l border-champagne/60 pl-5 text-[1rem] leading-relaxed text-espresso-muted">
             <p>
               Breeding is a responsibility before it is anything else. Our cats are screened, our
               contracts are specific, and our adopters are chosen rather than processed.
+            </p>
+            <p>
+              Carrying a cattery alone strains the person and the queens. Feeding, cleaning,
+              socialising and the vet runs are shared across the household, which is how we keep the
+              numbers low and the standard where it is.
             </p>
             <p>
               If you are looking for the cheapest kitten on the internet, we are the wrong cattery.

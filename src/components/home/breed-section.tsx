@@ -31,8 +31,10 @@ export function BreedSection() {
               >
                 <MediaFrame
                   label={`${breed.name} portrait`}
-                  aspect="landscape"
-                  tone={index === 0 ? "champagne" : "plum"}
+                  image={{
+                    ...breed.photo,
+                    sizes: "(min-width: 1024px) 38rem, 100vw",
+                  }}
                   className="[&>div]:border-0"
                 />
                 <div className="flex flex-1 flex-col p-7 sm:p-9">

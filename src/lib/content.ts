@@ -11,6 +11,7 @@ export type Breed = {
   summary: string;
   traits: { label: string; value: string }[];
   care: string[];
+  photo: { src: string; alt: string; width: number; height: number };
 };
 
 export const breeds: Breed[] = [
@@ -27,6 +28,12 @@ export const breeds: Breed[] = [
       { label: "Grooming", value: "Minimal; ears weekly" },
     ],
     care: ["Warmth and soft bedding", "Ear and nail care", "Interactive play daily"],
+    photo: {
+      src: "/images/breeds/devon-rex.webp",
+      alt: "A Devon Rex with a wavy golden tabby coat sitting in a white plush cat bed beside a window.",
+      width: 626,
+      height: 869,
+    },
   },
   {
     slug: "sphynx",
@@ -41,6 +48,12 @@ export const breeds: Breed[] = [
       { label: "Grooming", value: "Weekly bath and ear care" },
     ],
     care: ["Weekly skin care", "Sun and draft protection", "Warm sweaters in winter"],
+    photo: {
+      src: "/images/breeds/sphynx.webp",
+      alt: "A hairless Sphynx with grey and cream skin standing on a pale fleece rug.",
+      width: 490,
+      height: 708,
+    },
   },
 ];
 

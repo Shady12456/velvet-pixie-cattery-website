@@ -55,7 +55,15 @@ phase.
   `title: { absolute }` to avoid a doubled brand suffix).
 - Copy rules: this is not an e-commerce site. Use Reserve / Apply / Adoption Application /
   Waitlist. Never Buy, Shop, Add to Cart, Checkout, or price-per-item language.
-- Placeholder media only: `<MediaFrame>` labelled frames, never stock or AI cat photos.
+- Placeholder media only: `<MediaFrame>` labelled frames, never stock or AI cat photos. Pass an
+  `image` (`src`, `alt`, `width`, `height`, optional `sizes`) to `MediaFrame` to render real
+  photography at its own aspect ratio; the placeholder plate stays for slots with no photo.
+- The homepage breed cards use the owner's two breed photographs from `public/images/breeds/`
+  (`devon-rex.webp`, `sphynx.webp`), watermarked like the parent photos. The paths live on the
+  `Breed` records in `src/lib/content.ts`, not in the component.
+- The cattery is run by the owner's family, and the copy says so (homepage `CatteryIntro`,
+  `siteConfig.description`, hero lead) — one person carrying it alone is exactly what the site
+  argues against. Keep that framing when editing those paragraphs.
 
 ### Data layer (Phase 3) and the Supabase seam (Phase 4)
 
@@ -136,7 +144,7 @@ phase.
 - The static parent photos in `public/images/cats/` are stamped from the owner's originals by
   `python3 scripts/watermark-photos.py --source <dir>` (Pillow, same layout as the browser mark). It
   overwrites in place, keeps the pixel dimensions, and is the only place the two implementations must
-  be kept in step.
+  be kept in step. `--set breeds` does the same for `public/images/breeds/`; `--set all` does both.
 - Files travel through `POST /api/admin/media` (multipart: `file`, `bucket`, `path`), never straight
   from the browser to Supabase. The route re-checks `getViewer().isStaff`, allowlists the bucket and
   the path shape, caps images at 12 MB and PDFs/video at 60 MB, and only then writes to storage. This

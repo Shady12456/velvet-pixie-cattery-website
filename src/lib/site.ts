@@ -21,7 +21,7 @@ export const siteConfig = {
   locale: "en_US",
   tagline: "TICA & CFA registered Devon Rex and Sphynx, raised underfoot.",
   description:
-    "Velvet Pixie Cattery is a TICA & CFA registered Devon Rex and Sphynx cattery in New Jersey. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
+    "Velvet Pixie Cattery is a family-run TICA & CFA registered Devon Rex and Sphynx cattery in New Jersey. Health-tested parents, a transparent adoption process, and kittens raised underfoot in a private family home.",
   keywords: [
     "Devon Rex breeder",
     "Sphynx breeder",

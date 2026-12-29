@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Burn the cattery watermark into the parent-cat photographs.
+"""Burn the cattery watermark into the static photographs.
 
 This mirrors `src/lib/watermark.ts`, which stamps photos in the browser on
-upload. The static photos in `public/images/cats/` are stamped here instead,
-from the owner's originals, so the repository ships images that already carry
-the mark.
+upload. The static photos in `public/images/cats/` and `public/images/breeds/`
+are stamped here instead, from the owner's originals, so the repository ships
+images that already carry the mark.
 
-    python3 scripts/watermark-photos.py --source /path/to/originals
+    python3 scripts/watermark-photos.py --source /path/to/originals --set breeds
 
-Originals are matched to the files in `public/images/cats/` by the table below.
-Nothing is resized: the output keeps the original pixel dimensions and is
-written as WebP at quality 90.
+Originals are matched to the output files by the tables below. Nothing is
+resized: the output keeps the original pixel dimensions and is written as WebP
+at quality 90.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ CORNER_PLATE = (18, 16, 14, 118)
 GOLD = (198, 167, 122)
 
 # imgur id -> file in public/images/cats/
-SOURCES = {
+CAT_PHOTOS = {
     "7EVpx3t": "devon-rex-king-1",
     "Pg7fObc": "devon-rex-king-2",
     "zcpMI9K": "devon-rex-queen-1",
@@ -46,6 +46,17 @@ SOURCES = {
     "yhJiHMz": "sphynx-queen-1-1",
     "G635DT0": "sphynx-queen-2-1",
     "5XQz4aT": "sphynx-queen-2-2",
+}
+
+# imgur id -> file in public/images/breeds/
+BREED_PHOTOS = {
+    "l5pslZN": "devon-rex",
+    "4ERSZpA": "sphynx",
+}
+
+PHOTO_SETS = {
+    "cats": (CAT_PHOTOS, "public/images/cats"),
+    "breeds": (BREED_PHOTOS, "public/images/breeds"),
 }
 
 
@@ -142,23 +153,33 @@ def stamp(path: Path, destination: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default="/tmp/imgur", help="directory holding the originals")
-    parser.add_argument("--out", default="public/images/cats", help="destination directory")
+    parser.add_argument(
+        "--set",
+        choices=[*PHOTO_SETS, "all"],
+        default="cats",
+        help="which photo set to stamp",
+    )
+    parser.add_argument("--out", help="override the destination directory")
     parser.add_argument("--only", help="stamp a single imgur id")
     args = parser.parse_args()
 
     source = Path(args.source)
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    chosen = list(PHOTO_SETS) if args.set == "all" else [args.set]
 
-    for key, name in SOURCES.items():
-        if args.only and args.only != key:
-            continue
-        original = next(iter(source.glob(f"{key}.*")), None)
-        if original is None:
-            raise SystemExit(f"missing original for {key}")
-        target = out / f"{name}.webp"
-        stamp(original, target)
-        print(f"{original.name} -> {target}")
+    for set_name in chosen:
+        photos, default_out = PHOTO_SETS[set_name]
+        out = Path(args.out) if args.out else Path(default_out)
+        out.mkdir(parents=True, exist_ok=True)
+
+        for key, name in photos.items():
+            if args.only and args.only != key:
+                continue
+            original = next(iter(source.glob(f"{key}.*")), None)
+            if original is None:
+                raise SystemExit(f"missing original for {key}")
+            target = out / f"{name}.webp"
+            stamp(original, target)
+            print(f"{original.name} -> {target}")
 
 
 if __name__ == "__main__":

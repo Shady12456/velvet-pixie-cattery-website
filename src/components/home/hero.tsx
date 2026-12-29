@@ -41,7 +41,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-ivory/80">
-            Health-tested, home-raised kittens from a small registered cattery in the United States.
+            Health-tested, home-raised kittens from a small, family-run cattery in the United States.
             Every parent is cardiac-scanned and DNA-panelled, every adoption is agreed in writing, and
             every family gets a breeder who answers the email five years later.
           </p>
