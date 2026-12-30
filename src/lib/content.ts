@@ -11,7 +11,7 @@ export type Breed = {
   summary: string;
   traits: { label: string; value: string }[];
   care: string[];
-  photo: { src: string; alt: string; width: number; height: number };
+  photo: { src: string; alt: string; width: number; height: number; focus?: string };
 };
 
 export const breeds: Breed[] = [
@@ -33,6 +33,7 @@ export const breeds: Breed[] = [
       alt: "A Devon Rex with a wavy golden tabby coat sitting in a white plush cat bed beside a window.",
       width: 626,
       height: 869,
+      focus: "50% 3%",
     },
   },
   {
@@ -53,6 +54,7 @@ export const breeds: Breed[] = [
       alt: "A hairless Sphynx with grey and cream skin standing on a pale fleece rug.",
       width: 490,
       height: 708,
+      focus: "50% 2%",
     },
   },
 ];

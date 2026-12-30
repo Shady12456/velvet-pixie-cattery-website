@@ -7,6 +7,8 @@ type MediaFrameImage = {
   width: number;
   height: number;
   sizes?: string;
+  /** `object-position` for the crop, e.g. "50% 3%" to keep a tall subject's head in frame. */
+  focus?: string;
 };
 
 type MediaFrameProps = {
@@ -36,7 +38,8 @@ const tones = {
 /**
  * Editorial plate for a photograph slot. Without `image` it stands in for
  * missing photography rather than showing a broken image box; with `image` it
- * renders the real photo at its own aspect ratio.
+ * renders the real photo, cropped to the same `aspect` the placeholder uses so
+ * that cards in a row keep a common baseline.
  */
 export function MediaFrame({
   label,
@@ -50,14 +53,17 @@ export function MediaFrame({
   if (image) {
     return (
       <figure className={`group ${className}`}>
-        <div className="overflow-hidden border border-stone bg-alabaster">
+        <div
+          className={`relative overflow-hidden border border-stone bg-alabaster ${aspects[aspect]}`}
+        >
           <Image
             src={image.src}
             alt={image.alt}
             width={image.width}
             height={image.height}
             sizes={image.sizes}
-            className="h-auto w-full"
+            className="h-full w-full object-cover"
+            style={{ objectPosition: image.focus ?? "50% 50%" }}
           />
         </div>
         {caption ? (

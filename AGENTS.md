@@ -56,8 +56,10 @@ phase.
 - Copy rules: this is not an e-commerce site. Use Reserve / Apply / Adoption Application /
   Waitlist. Never Buy, Shop, Add to Cart, Checkout, or price-per-item language.
 - Placeholder media only: `<MediaFrame>` labelled frames, never stock or AI cat photos. Pass an
-  `image` (`src`, `alt`, `width`, `height`, optional `sizes`) to `MediaFrame` to render real
-  photography at its own aspect ratio; the placeholder plate stays for slots with no photo.
+  `image` (`src`, `alt`, `width`, `height`, optional `sizes` and `focus`) to `MediaFrame` to render
+  real photography; it fills the same `aspect` frame as the placeholder (`focus` is the
+  `object-position`, so a tall portrait keeps its head in shot) and the plate stays for slots with
+  no photo. Cropping to one frame is what keeps cards in a row on a common baseline.
 - The homepage breed cards use the owner's two breed photographs from `public/images/breeds/`
   (`devon-rex.webp`, `sphynx.webp`), watermarked like the parent photos. The paths live on the
   `Breed` records in `src/lib/content.ts`, not in the component.

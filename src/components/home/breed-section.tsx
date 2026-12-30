@@ -31,6 +31,7 @@ export function BreedSection() {
               >
                 <MediaFrame
                   label={`${breed.name} portrait`}
+                  aspect="landscape"
                   image={{
                     ...breed.photo,
                     sizes: "(min-width: 1024px) 38rem, 100vw",
