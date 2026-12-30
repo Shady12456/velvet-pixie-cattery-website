@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleBody } from "@/components/care/article-body";
+import { MediaFrame } from "@/components/ui/media-frame";
 import { Ornament } from "@/components/ui/ornament";
 import { PageCta } from "@/components/ui/page-cta";
 import { PageIntro } from "@/components/ui/page-intro";
 import { Reveal } from "@/components/ui/reveal";
 import { breedLabels, formatDate } from "@/data";
 import { getArticle, getArticles } from "@/lib/cms";
+import { breeds } from "@/lib/content";
 import { absoluteUrl, articleJsonLd, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
@@ -41,6 +43,7 @@ export default async function CareGuidePage({ params }: PageProps) {
   if (!article) notFound();
 
   const related = (await getArticles()).find((entry) => entry.slug !== article.slug);
+  const breedPhoto = breeds.find((entry) => entry.slug === article.breed)?.photo;
 
   return (
     <>
@@ -51,24 +54,34 @@ export default async function CareGuidePage({ params }: PageProps) {
         title={article.title}
         lead={article.subtitle}
         aside={
-          <dl className="grid gap-3 border border-ivory/20 bg-ivory/5 p-6 text-[0.875rem]">
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Reading</dt>
-              <dd className="text-ivory">{article.readTime}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Published</dt>
-              <dd className="text-ivory">{formatDate(article.published)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Updated</dt>
-              <dd className="text-ivory">{formatDate(article.updated)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Review</dt>
-              <dd className="text-ivory">{article.vetReviewed ? "Vet reviewed" : "In review"}</dd>
-            </div>
-          </dl>
+          <div className="grid gap-5">
+            {breedPhoto ? (
+              <MediaFrame
+                label={`${breedLabels[article.breed]} portrait`}
+                aspect="landscape"
+                image={{ ...breedPhoto, sizes: "(min-width: 1024px) 24rem, 100vw" }}
+                className="[&>div]:border-ivory/20"
+              />
+            ) : null}
+            <dl className="grid gap-3 border border-ivory/20 bg-ivory/5 p-6 text-[0.875rem]">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Reading</dt>
+                <dd className="text-ivory">{article.readTime}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Published</dt>
+                <dd className="text-ivory">{formatDate(article.published)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Updated</dt>
+                <dd className="text-ivory">{formatDate(article.updated)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[0.625rem] uppercase tracking-[0.18em] text-ivory/60">Review</dt>
+                <dd className="text-ivory">{article.vetReviewed ? "Vet reviewed" : "In review"}</dd>
+              </div>
+            </dl>
+          </div>
         }
       />
 

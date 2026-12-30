@@ -7,7 +7,7 @@ export const articles: Article[] = [
     subtitle: "A weekly routine that keeps hairless skin healthy, and the ears that come with it.",
     category: "Sphynx care",
     breed: "sphynx",
-    coverImage: "/images/cats/sphynx-queen-1-1.webp",
+    coverImage: "/images/breeds/sphynx.webp",
     summary:
       "Sphynx skin produces the same oils as any cat, with no coat to wick them away. A bath every one to two weeks, ears once a week and a warm bed in winter prevent most of the problems adopters bring to us.",
     readTime: "7 min",
@@ -160,7 +160,7 @@ export const articles: Article[] = [
     subtitle: "The curls are fragile. Here is how to keep them, without brushing them away.",
     category: "Devon Rex care",
     breed: "devon-rex",
-    coverImage: "/images/cats/devon-rex-king-2.webp",
+    coverImage: "/images/breeds/devon-rex.webp",
     summary:
       "Devon Rex coats are short, thin and waved — and they are easy to ruin with kindness. Gentle weekly handling, a bath every four to eight weeks and correct ear care keep the coat and skin in condition.",
     readTime: "6 min",

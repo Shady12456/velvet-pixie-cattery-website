@@ -63,6 +63,9 @@ phase.
 - The homepage breed cards use the owner's two breed photographs from `public/images/breeds/`
   (`devon-rex.webp`, `sphynx.webp`), watermarked like the parent photos. The paths live on the
   `Breed` records in `src/lib/content.ts`, not in the component.
+- The same two files are the breed's face everywhere a breed is named: the "Choose by breed" cards
+  and the guide covers on `/care-guides`, and the portrait in a guide's hero. Do not swap those for a
+  parent's photo — a visitor follows one picture from the breed card to the guide.
 - The cattery is run by the owner's family, and the copy says so (homepage `CatteryIntro`,
   `siteConfig.description`, hero lead) — one person carrying it alone is exactly what the site
   argues against. Keep that framing when editing those paragraphs.

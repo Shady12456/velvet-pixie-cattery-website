@@ -40,42 +40,50 @@ export default async function CareGuidesPage() {
             {breeds.map((breed) => {
               const guide = articles.find((entry) => entry.breed === breed.slug);
               return (
-                <article key={breed.slug} id={breed.slug} className="scroll-mt-28 bg-ivory p-7">
-                  <h3 className="text-[1.5rem] leading-none text-espresso">{breed.name}</h3>
-                  <p className="mt-2 text-[0.8125rem] uppercase tracking-[0.22em] text-gold-ink">
-                    {breed.latin}
-                  </p>
-                  <ul className="mt-5 grid gap-2">
-                    {breed.care.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2.5 text-[0.9375rem] text-espresso-soft"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-1 w-1 shrink-0 rotate-45 bg-champagne"
-                        />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] uppercase tracking-[0.18em]">
-                    {guide ? (
+                <article key={breed.slug} id={breed.slug} className="scroll-mt-28 bg-ivory">
+                  <MediaFrame
+                    label={`${breed.name} portrait`}
+                    aspect="landscape"
+                    image={{ ...breed.photo, sizes: "(min-width: 640px) 34rem, 100vw" }}
+                    className="[&>div]:border-0 [&>div]:border-b [&>div]:border-stone"
+                  />
+                  <div className="p-7">
+                    <h3 className="text-[1.5rem] leading-none text-espresso">{breed.name}</h3>
+                    <p className="mt-2 text-[0.8125rem] uppercase tracking-[0.22em] text-gold-ink">
+                      {breed.latin}
+                    </p>
+                    <ul className="mt-5 grid gap-2">
+                      {breed.care.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-[0.9375rem] text-espresso-soft"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-1 w-1 shrink-0 rotate-45 bg-champagne"
+                          />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] uppercase tracking-[0.18em]">
+                      {guide ? (
+                        <Link
+                          href={`/care-guides/${guide.slug}`}
+                          className="inline-flex items-center gap-2 text-plum hover:text-plum-deep"
+                        >
+                          <span className="link-underline">Read the {breedLabels[breed.slug]} guide</span>
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      ) : null}
                       <Link
-                        href={`/care-guides/${guide.slug}`}
-                        className="inline-flex items-center gap-2 text-plum hover:text-plum-deep"
+                        href="/kings-and-queens"
+                        className="inline-flex items-center gap-2 text-espresso-muted hover:text-espresso"
                       >
-                        <span className="link-underline">Read the {breedLabels[breed.slug]} guide</span>
+                        <span className="link-underline">Parent profiles</span>
                         <span aria-hidden="true">→</span>
                       </Link>
-                    ) : null}
-                    <Link
-                      href="/kings-and-queens"
-                      className="inline-flex items-center gap-2 text-espresso-muted hover:text-espresso"
-                    >
-                      <span className="link-underline">Parent profiles</span>
-                      <span aria-hidden="true">→</span>
-                    </Link>
+                    </div>
                   </div>
                 </article>
               );
