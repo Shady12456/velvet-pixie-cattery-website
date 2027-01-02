@@ -304,6 +304,22 @@ storage — so the site can be shown with working accounts before a project exis
 - The sign-in and register pages stay open for a signed-in visitor and show a notice with links to
   the desk (staff) or account, plus a sign-out button. They used to redirect, which made `/admin`
   sign-in feel like the only door and hid the pages from the breeder entirely.
+- Staff is decided in one place, `checkStaff()` (`src/lib/auth/staff.ts`): the `STAFF_EMAILS`
+  allowlist first, then `rpc("is_staff")`, then a select on `public.staff`. The RPC is the important
+  one — `is_staff()` is security definer, so it still answers when the staff table's own select
+  policy is missing, which is the usual reason a granted breeder still lands on `/account`. The
+  sign-in route and `getViewer()` both call it, so the landing page cannot disagree with the guard.
+  When it says no, the `/admin` panel prints the signed-in user id and the insert statement that
+  fixes it; it never just says "not staff".
+- Registration collects full name, city/state, email, password and an explicit acceptance of
+  `/privacy` and `/terms`. The route validates all five server-side and stores them as auth user
+  metadata (`full_name`, `location`, `terms_version`, `terms_accepted_at`), so no extra table is
+  needed and `getViewer()` can show the name. `TERMS_VERSION` lives in `src/lib/auth/forms.ts` —
+  bump it when the policies change.
+- Nothing sends until the address is confirmed: `requireConfirmedVisitor()` gates applications,
+  enquiries and reviews, and registration only reaches the account when Supabase's "Confirm email"
+  setting is on. That setting plus `NEXT_PUBLIC_SITE_URL` and the `/auth/confirm` redirect are
+  deployment configuration, not code — see `supabase/README.md` § 4.
 
 ### The desk shell
 

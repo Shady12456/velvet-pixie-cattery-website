@@ -1,6 +1,7 @@
 import { EMAIL_PATTERN, safeNext } from "@/lib/auth/forms";
 import { seeOther } from "@/lib/auth/redirect";
 import { landingFor } from "@/lib/auth/routing";
+import { checkStaff } from "@/lib/auth/staff";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
@@ -29,11 +30,7 @@ export async function POST(request: Request) {
     return back(error.message === "Email not confirmed" ? "unconfirmed" : "credentials");
   }
 
-  const { data: staffRow } = await supabase
-    .from("staff")
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
+  const staff = await checkStaff(supabase, data.user.id, data.user.email ?? "");
 
-  return seeOther(landingFor(Boolean(staffRow), next));
+  return seeOther(landingFor(staff.isStaff, next));
 }

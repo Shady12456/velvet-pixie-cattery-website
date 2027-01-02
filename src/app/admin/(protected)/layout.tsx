@@ -68,7 +68,25 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <p>
           You are signed in as <strong className="text-espresso">{viewer.email}</strong>, but that
           account has no row in <code className="text-espresso">public.staff</code>, so the dashboard
-          stays closed. Ask the breeder to add it.
+          stays closed.
+        </p>
+        {viewer.staffError ? (
+          <p className="border-l-2 border-rose-ink bg-blush/40 px-4 py-3">
+            The lookup itself failed: <code className="text-espresso">{viewer.staffError}</code>
+          </p>
+        ) : null}
+        <p>
+          Open the SQL editor and run this with your own address — it copies the id from{" "}
+          <code className="text-espresso">auth.users</code>, so nothing has to be pasted by hand:
+        </p>
+        <pre className="overflow-x-auto border border-stone bg-alabaster p-4 text-[0.8125rem] leading-relaxed text-espresso">{`insert into public.staff (user_id, email)
+select id, email from auth.users
+where email = '${viewer.email}'
+on conflict (user_id) do update set email = excluded.email;`}</pre>
+        <p>
+          Your user id is <code className="text-espresso">{viewer.id}</code>. If the SQL editor is not
+          to hand, add <code className="text-espresso">STAFF_EMAILS={viewer.email}</code> to the
+          deployment&apos;s environment variables instead and redeploy.
         </p>
         <form action={signOutAction}>
           <button

@@ -31,10 +31,24 @@ export default async function AccountPage() {
         </p>
 
         <dl className="mt-10 grid gap-px border border-stone bg-stone sm:grid-cols-2">
+          {viewer.fullName ? (
+            <div className="bg-ivory p-5">
+              <dt className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">Name</dt>
+              <dd className="mt-1 text-espresso">{viewer.fullName}</dd>
+            </div>
+          ) : null}
           <div className="bg-ivory p-5">
             <dt className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">Email</dt>
             <dd className="mt-1 text-espresso">{viewer.email}</dd>
           </div>
+          {viewer.location ? (
+            <div className="bg-ivory p-5">
+              <dt className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">
+                Where you are
+              </dt>
+              <dd className="mt-1 text-espresso">{viewer.location}</dd>
+            </div>
+          ) : null}
           <div className="bg-ivory p-5">
             <dt className="text-[0.75rem] uppercase tracking-[0.18em] text-espresso-muted">Status</dt>
             <dd className="mt-1 text-espresso">

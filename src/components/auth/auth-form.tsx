@@ -114,6 +114,41 @@ export function AuthForm({
         noValidate
       >
         <input type="hidden" name="next" value={next} />
+        {mode === "register" ? (
+          <>
+            <div>
+              <label className={labelClass} htmlFor={`${variant}-name`}>
+                Full name
+              </label>
+              <input
+                id={`${variant}-name`}
+                name="name"
+                type="text"
+                required
+                autoComplete="name"
+                className={inputClass}
+                placeholder="First and last name"
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor={`${variant}-location`}>
+                Where you are
+              </label>
+              <input
+                id={`${variant}-location`}
+                name="location"
+                type="text"
+                required
+                autoComplete="address-level2"
+                className={inputClass}
+                placeholder="City, State"
+              />
+              <p className="mt-2 text-[0.8125rem] leading-relaxed text-espresso-muted">
+                City and state are enough — we only need it to judge travel for a pickup.
+              </p>
+            </div>
+          </>
+        ) : null}
         <div>
           <label className={labelClass} htmlFor={`${variant}-email`}>
             Email
@@ -145,6 +180,39 @@ export function AuthForm({
           />
         </div>
 
+        {mode === "register" ? (
+          <div className="flex items-start gap-3">
+            <input
+              id={`${variant}-terms`}
+              name="terms"
+              type="checkbox"
+              required
+              className="mt-1 h-4 w-4 shrink-0 accent-plum"
+            />
+            <label htmlFor={`${variant}-terms`} className="text-[0.875rem] leading-relaxed text-espresso-soft">
+              I accept the{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener"
+                className="text-plum underline decoration-champagne underline-offset-4"
+              >
+                Privacy Policy
+              </Link>{" "}
+              and the{" "}
+              <Link
+                href="/terms"
+                target="_blank"
+                rel="noopener"
+                className="text-plum underline decoration-champagne underline-offset-4"
+              >
+                Website Terms
+              </Link>
+              , and I am happy to be contacted about my enquiry.
+            </label>
+          </div>
+        ) : null}
+
         {initialError ? (
           <div role="alert" className="border-l-2 border-rose-ink bg-blush/40 px-4 py-3">
             <p className="text-[0.9375rem] leading-relaxed text-espresso-soft">{initialError}</p>
@@ -155,7 +223,8 @@ export function AuthForm({
           <SubmitButton mode={mode} />
           {mode === "register" ? (
             <p className="max-w-xs text-[0.8125rem] leading-relaxed text-espresso-muted">
-              We email a confirmation link. No marketing, ever.
+              We email a confirmation link — applications and messages only unlock once that address
+              is confirmed. No marketing, ever.
             </p>
           ) : null}
         </div>

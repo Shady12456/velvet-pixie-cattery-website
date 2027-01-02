@@ -20,17 +20,47 @@ It creates: `staff`, `cats`, `litters`, `kittens`, `applications`, `reviews`, `c
 
 ## 3. Grant yourself admin
 
-Create a user in Authentication → Users, then insert its id:
+Create the login in Authentication → Users (or through `/account/register`), then run this in the SQL
+editor with your own address. It copies the id from `auth.users`, so there is no UUID to paste:
 
 ```sql
 insert into public.staff (user_id, email)
-values ('<auth user uuid>', 'adoptions@velvetpixiecattery.com');
+select id, email from auth.users
+where email = 'you@example.com'
+on conflict (user_id) do update set email = excluded.email;
 ```
 
-Nothing is writable without a `staff` row — the service-role key bypasses RLS, a logged-in browser
+Check what the desk will see:
+
+```sql
+select s.user_id, s.email, u.email as auth_email, u.email_confirmed_at
+from public.staff s
+join auth.users u on u.id = s.user_id;
+```
+
+There are **no roles**, deliberately: a row in `public.staff` *is* the admin grant, and this cattery
+has one desk. A `role` column would be a second permission system to keep in sync with `is_staff()`
+for no gain. Add one only if a second person ever needs the desk with fewer rights than you.
+
+If `/admin` still says the account is not on the staff list, the panel now prints your user id and
+the exact insert statement. The other way in is `STAFF_EMAILS=you@example.com` in the deployment's
+environment variables, then redeploy — that address always opens the desk.
+
+Nothing is writable without staff access — the service-role key bypasses RLS, a logged-in browser
 session does not.
 
-## 4. Import records
+## 4. Auth settings the site depends on
+
+- Authentication → Providers → Email: **Confirm email ON**. Applications, enquiries and reviews
+  refuse to send from an unconfirmed address, and `/account/register` collects name, location and
+  terms acceptance before the account exists.
+- Authentication → URL Configuration: Site URL is the live domain, and `<domain>/auth/confirm` is in
+  Redirect URLs. `NEXT_PUBLIC_SITE_URL` on the deployment must be that same domain, or the
+  confirmation link in the email points at localhost.
+- Registration details are stored as user metadata on the auth user — `full_name`, `location`,
+  `terms_version`, `terms_accepted_at` — so no extra table is needed to accept terms.
+
+## 5. Import records
 
 There is no seed file in this repository, deliberately: staging rows written by hand (invented names,
 birthdates, echocardiogram results, adopter quotes) must never reach a deployed database. Add records
@@ -40,7 +70,7 @@ While Supabase is unconfigured, `src/lib/cms.ts` falls back to `src/data/`, so t
 way. If you want local staging rows for development, keep them in `supabase/seed.sql` — that path is
 gitignored.
 
-## 5. Row-level security summary
+## 6. Row-level security summary
 
 | Table          | anon                        | authenticated           |
 | -------------- | --------------------------- | ----------------------- |
@@ -56,14 +86,14 @@ gitignored.
 `applications` is deliberately write-only for the public: the API route inserts and the breeder
 reads, but no browser can enumerate applicants.
 
-## 6. Storage
+## 7. Storage
 
 `cat-media` and `health-pdfs` are public-read, staff-write. **Health PDFs are public by product
 decision**: anyone with the URL can read a screening report. If that stops being acceptable, flip the
 bucket to private and serve signed URLs from a server component — the `cats.health_pdf_url` column
 would then hold a storage path rather than a public URL.
 
-## 7. Email and forms
+## 8. Email and forms
 
 Supabase stores; it does not send. Applications go out through Formspree (always, when configured)
 and Resend (confirmation to the applicant, notification to `adoptions@velvetpixiecattery.com`).

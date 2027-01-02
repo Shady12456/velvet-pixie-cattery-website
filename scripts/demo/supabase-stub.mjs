@@ -64,7 +64,7 @@ function publicUser(user) {
     confirmed_at: "2026-01-01T00:00:00Z",
     phone: "",
     app_metadata: { provider: "email", providers: ["email"] },
-    user_metadata: {},
+    user_metadata: user.user_metadata ?? {},
     identities: [],
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
@@ -505,7 +505,14 @@ const server = http.createServer(async (req, res) => {
     if (!email) return json(400, { message: "An email address is required" });
     let user = users.find((entry) => entry.email.toLowerCase() === email);
     if (!user) {
-      user = { id: uuidFrom(`demo-user-${email}`), email, password: String(payload?.password ?? ""), staff: false };
+      user = {
+        id: uuidFrom(`demo-user-${email}`),
+        email,
+        password: String(payload?.password ?? ""),
+        staff: false,
+        // options.data on signUp lands in raw_user_meta_data in real GoTrue.
+        user_metadata: payload?.data && typeof payload.data === "object" ? payload.data : {},
+      };
       users.push(user);
     }
     log.push({ auth: "signup", email });
@@ -546,6 +553,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": entry.type, "cache-control": "public, max-age=60" });
       return res.end(entry.body);
     }
+  }
+
+  // ---- PostgREST RPC -------------------------------------------------------
+  // Only is_staff(), which schema.sql defines as a security-definer function.
+  if (url.pathname === "/rest/v1/rpc/is_staff" && req.method === "POST") {
+    const user = userFromAuth(req);
+    const isStaff = Boolean(user && db.staff.some((row) => row.user_id === user.id));
+    return json(200, isStaff);
   }
 
   // ---- PostgREST -----------------------------------------------------------

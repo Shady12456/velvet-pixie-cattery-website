@@ -22,6 +22,8 @@ export const verificationEnv = {
 
 export const serverEnv = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  /** Comma-separated. A second way into the desk, for when the staff row is wrong. */
+  staffEmails: process.env.STAFF_EMAILS ?? "",
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   resendFromAdoptions:
     process.env.RESEND_FROM_ADOPTIONS ?? "Velvet Pixie <adoptions@velvetpixiecattery.com>",

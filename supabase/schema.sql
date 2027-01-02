@@ -18,6 +18,8 @@ create extension if not exists "pgcrypto";
 -- ---------------------------------------------------------------------------
 -- Admin access is granted by row, not by a hardcoded email. Add the breeder's
 -- auth user id here after creating it in Authentication → Users.
+-- There is no role column on purpose: the row is the whole grant, and the desk
+-- has one occupant. See README § 3 before adding one.
 create table if not exists public.staff (
   user_id uuid primary key references auth.users (id) on delete cascade,
   email text,
